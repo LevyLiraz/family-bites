@@ -11,7 +11,7 @@
   const CAT_ICON_V = 3;
   const CAT_ICON_FILE = { all: 'all', main: 'main', side: 'sides', fish: 'fish', meat: 'meat', veg: 'vegetables', salad: 'salad', dessert: 'dessert' };
   const catIconOk = {};
-  const catIconSrc = (k) => `img/categories/category-${CAT_ICON_FILE[k] || k}.png?v=${CAT_ICON_V}`;
+  const catIconSrc = (k) => `category-${CAT_ICON_FILE[k] || k}.png?v=${CAT_ICON_V}`;
   /** אייקון הקטגוריה החדש כתמונה – לכל מקום חוץ מאריחי הקטגוריות */
   const catImg = (k, cls = '') => `<img class="cat-img ${cls}" src="${catIconSrc(k)}" alt="" aria-hidden="true">`;
   function catIcon(k) {
@@ -146,7 +146,7 @@
   // ---------- רכיבי תצוגה ----------
   /** גרסת התמונות – מעלים כשמחליפים קבצים בתיקייה, כדי שהטלפון לא יציג תמונה ישנה מהמטמון */
   const IMG_V = 3;
-  const imgSrc = (src) => (src && src.startsWith('img/') ? `${src}?v=${IMG_V}` : src);
+  const imgSrc = (src) => (src && src.startsWith('img/') ? `${src.split('/').pop()}?v=${IMG_V}` : src);
 
   function recipeImage(r, cls = '') {
     if (r && r.image) return `<img class="rimg ${cls}" src="${imgSrc(r.image)}" alt="">`;
