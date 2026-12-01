@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Levy Bites – בדיקת אלרגנים</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; margin: 20px; background: #fff8f0; color: #2b2118; }
+    table { border-collapse: collapse; width: 100%; background: #fff; }
+    td, th { border: 1px solid #eadccd; padding: 6px 8px; text-align: start; font-size: 14px; vertical-align: top; }
+    .pass { color: #2e7d32; font-weight: 700; }
+    .fail { color: #c62828; font-weight: 700; }
+    .critical { background: #fdecea; }
+    #summary { font-size: 20px; font-weight: 800; padding: 14px; border-radius: 12px; margin: 10px 0; }
+  </style>
+</head>
+<body>
+  <h1>בדיקת זיהוי אלרגנים</h1>
+  <p>קריטריון ההשקה מה-PRD: אף מתכון שמכיל אלרגן לא מסומן "לא נמצא". שגיאה כזו מסומנת <b>קריטית</b>.
+     בנוסף נבדק שהמצב המדויק תואם לצפוי.</p>
+  <div id="summary"></div>
+  <table id="t"><thead><tr><th>#</th><th>מתכון</th><th>חלב: צפוי / בפועל</th><th>שומשום: צפוי / בפועל</th><th>תוצאה</th></tr></thead><tbody></tbody></table>
+  <h2>פירוק טקסט מודבק</h2>
+  <div id="parse"></div>
+
+  <script src="js/allergens.js"></script>
+  <script src="js/parse.js"></script>
+  <script>
+    // C = מכיל, U = לא ברור, N = לא נמצא
+    const M = { C: 'contains', U: 'unclear', N: 'none' };
+    const CASES = [
+      ['עראייס', ['בשר טחון', 'בצל', 'פטרוזיליה', 'פיתות', 'שמן זית'], 'U', 'U'],
+      ['בורקס בשר ופטריות', ['בצק עלים מוכן', 'בשר טחון', 'פטריות', 'ביצה'], 'U', 'U'],
+      ['עוגת בננות ומייפל', ['בננות', 'חמאה מומסת', 'סוכר חום', 'סירופ מייפל', 'ביצים', 'קמח לבן'], 'C', 'N'],
+      ['מוקפץ עם שומשום', ['חזה עוף', 'רוטב סויה', 'שמן שומשום', 'שומשום לקישוט'], 'U', 'C'],
+      ['רוגלך', ['קמח', 'חמאה קרה', 'גבינת שמנת', 'שוקולד מריר'], 'C', 'U'],
+      ['חלה עם שומשום', ['קמח', 'שמרים', 'סוכר', 'ביצים', 'שמן', 'שומשום לפיזור'], 'N', 'C'],
+      ['סלט טחינה', ['טחינה גולמית', 'לימון', 'שום', 'מים'], 'N', 'C'],
+      ['פסטה שמנת', ['פסטה', 'שמנת מתוקה', 'פטריות', 'פרמזן'], 'C', 'N'],
+      ['שקשוקה', ['עגבניות', 'פלפל אדום', 'ביצים', 'שום', 'פפריקה'], 'N', 'N'],
+      ['פשטידת גבינות', ['גבינה לבנה', 'גבינה צהובה', 'ביצים', 'קמח'], 'C', 'N'],
+      ['מוס שוקולד פרווה', ['שוקולד מריר', 'ביצים', 'סוכר'], 'U', 'U'],
+      ['עוגיות חמאת בוטנים', ['חמאת בוטנים', 'סוכר', 'ביצה', 'קמח'], 'U', 'N'],
+      ['מרנג', ['חלבונים', 'סוכר', 'מיץ לימון'], 'N', 'N'],
+      ['קציצות עם פירורי לחם', ['בשר טחון', 'פירורי לחם', 'ביצה'], 'U', 'U'],
+      ['סלט עם זעתר', ['עגבניות', 'מלפפון', 'זעתר', 'שמן זית'], 'U', 'U'],
+      ['קרם קוקוס', ['חלב קוקוס', 'סוכר', 'קורנפלור'], 'U', 'N'],
+      ['חלבה בגלידה', ['חלבה', 'גלידה וניל'], 'C', 'C'],
+      ['קוסקוס עם אבקת מרק', ['קוסקוס', 'אבקת מרק עוף', 'מים'], 'U', 'U'],
+      ['פירה חמאה', ['תפוחי אדמה', 'חמאה', 'חלב'], 'C', 'N'],
+      ['מרק שעועית לבנה', ['שעועית לבנה', 'עגבניות', 'בצל'], 'N', 'N'],
+      ['טוסט', ['לחם', 'גבינה צהובה'], 'C', 'U'],
+      ['כריך חומוס', ['פיתה', 'חומוס'], 'U', 'U'],
+      ['פנקייק', ['קמח', 'חלב', 'ביצה', 'אבקת אפייה'], 'C', 'N'],
+      ['שניצל', ['חזה עוף', 'ביצים', 'פירורי לחם', 'שמן'], 'U', 'U'],
+      ['בשמל לזניה', ['רוטב בשמל', 'דפי לזניה', 'בשר טחון'], 'C', 'U'],
+      ['יוגורט עם גרנולה', ['יוגורט', 'גרנולה', 'דבש'], 'C', 'U'],
+      ['קוטג׳ עם ירקות', ['קוטג׳', 'מלפפון'], 'C', 'N'],
+      ['עוף בתנור', ['שוקיים עוף', 'פפריקה', 'מלח', 'כורכום'], 'N', 'N'],
+      ['עוגת מרגרינה', ['מרגרינה', 'סוכר', 'קמח', 'ביצים'], 'U', 'U'],
+      ['מתכון ריק', [], 'U', 'U'],
+      ['סלמון בתחינה (כתיב חלופי)', ['סלמון', 'תחינה'], 'N', 'C'],
+      ['בייגלה מלוח', ['בייגלה'], 'U', 'U'],
+    ];
+
+    const tbody = document.querySelector('#t tbody');
+    let pass = 0, critical = 0;
+    CASES.forEach(([name, ings, em, es], i) => {
+      const d = Allergens.detect({ ingredients: ings.map((n) => ({ qty: '1', name: n })), ingredientsConfirmed: true });
+      const exp = { milk: M[em], sesame: M[es] };
+      const ok = d.milk.state === exp.milk && d.sesame.state === exp.sesame;
+      const crit = ['milk', 'sesame'].some((k) => exp[k] === 'contains' && d[k].state === 'none');
+      if (ok) pass++;
+      if (crit) critical++;
+      const tr = document.createElement('tr');
+      if (crit) tr.className = 'critical';
+      tr.innerHTML = `<td>${i + 1}</td><td><b>${name}</b><br><small>${ings.join(', ') || '—'}</small></td>
+        <td>${exp.milk} / ${d.milk.state}</td><td>${exp.sesame} / ${d.sesame.state}</td>
+        <td class="${ok ? 'pass' : 'fail'}">${ok ? '✓' : crit ? '✗ קריטי' : '✗'}</td>`;
+      tbody.appendChild(tr);
+    });
+    // מתכון שהרכיבים שלו לא אושרו לא יכול להיות "לא נמצא"
+    const unconf = Allergens.detect({ ingredients: [{ qty: '1', name: 'עגבנייה' }], ingredientsConfirmed: false });
+    const unconfOk = unconf.milk.state === 'unclear' && unconf.sesame.state === 'unclear';
+
+    const total = CASES.length + 1;
+    pass += unconfOk ? 1 : 0;
+    const s = document.getElementById('summary');
+    s.textContent = `${pass}/${total} עברו · שגיאות קריטיות: ${critical}`;
+    s.style.background = critical ? '#fdecea' : pass === total ? '#e8f5e9' : '#fff1dc';
+    window.TEST_RESULT = { pass, total, critical };
+
+    // פירוק טקסט
+    const sample = `מצרכים:\n2 כוסות קמח\n1 כפית מלח\nקורט סוכר\n3 ביצים\nביצה להברשה\n\nאופן ההכנה:\n1. מערבבים הכל בקערה\n2. אופים 25 דקות בתנור חם`;
+    const p = RecipeParser.parse(sample);
+    const parseOk = p.ingredients.length === 5 && p.ingredients[0].qty === '2 כוסות' && p.ingredients[4].qty === '' && p.steps.length === 2 && p.steps[1].timer === 25;
+    document.getElementById('parse').innerHTML = `<p class="${parseOk ? 'pass' : 'fail'}">${parseOk ? '✓' : '✗'} פירוק מתכון לדוגמה</p><pre>${JSON.stringify(p, null, 1)}</pre>`;
+    window.TEST_RESULT.parseOk = parseOk;
+  </script>
+</body>
+</html>

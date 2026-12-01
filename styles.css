@@ -1,0 +1,1534 @@
+/* =====================================================================
+   Levy Bites – מערכת עיצוב
+   מגזין אוכל + מותג לייפסטייל שובב + אפליקציה מודרנית.
+   כלל: כל מסך עם צבע מוביל אחד ומעט צבעים תומכים.
+   אלרגנים: תמיד טקסט + אייקון בצבעים סמנטיים נפרדים – אף פעם לא רק מדבקה או צבע.
+   ===================================================================== */
+:root {
+  /* צבעי המותג */
+  --yellow: #FFD52A;
+  --yellow-dark: #E6B800;
+  --yellow-soft: #FFEE9E;
+  --yellow-tint: #FFF7D1;
+  --green: #005B45;
+  --green-soft: #D7ECE4;
+  --pink: #F6A9CF;
+  --pink-soft: #FDE3F0;
+  --lime: #D5FF37;
+  --lime-soft: #F1FFC4;
+  --navy: #10264D;
+  --navy-soft: #34486E;
+  --cream: #FFF6E9;
+  --cream-deep: #F7E6CC;
+  --burgundy: #74002F;
+
+  /* תפקידים */
+  --bg: var(--cream);
+  --card: #FFFFFF;
+  --ink: var(--navy);
+  --muted: #56627A;
+  --line: #EBDCC4;
+  --chip: #F7E6CC;
+
+  /* סמנטי לאלרגנים ומצבים – לא צבעי מותג */
+  --safe: #1C6B2C;   --safe-bg: #E2F3E4;  --safe-line: #A9D8B0;
+  --warn: #8A4500;   --warn-bg: #FFEBC9;  --warn-line: #F0C27A;
+  --danger: #B0001A; --danger-bg: #FFE0E3; --danger-line: #F2A2AB;
+  --red: var(--danger); --red-soft: var(--danger-bg);
+  --orange: var(--warn); --orange-soft: var(--warn-bg);
+  --wa: #1FA855;
+
+  /* טיפוגרפיה */
+  --f-display: "Secular One", "Rubik", "Arial Hebrew", sans-serif;
+  --f-body: "Rubik", "Heebo", "Segoe UI", Arial, system-ui, sans-serif;
+  --f-fun: "Fredoka", "Rubik", sans-serif;
+
+  /* צורה */
+  --radius: 22px;
+  --radius-sm: 14px;
+  --pop: 0 3px 0 var(--navy);          /* צל "מודפס" קשיח */
+  --pop-lg: 0 5px 0 var(--navy);
+  --shadow: 0 6px 20px rgba(16, 38, 77, 0.08);
+  --shadow-lg: 0 14px 34px rgba(16, 38, 77, 0.16);
+  --tap: 48px;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; font-family: var(--f-body); background: var(--bg); color: var(--ink);
+  font-size: 17px; line-height: 1.5;
+}
+h1, h2, h3 { color: var(--ink); font-family: var(--f-display); font-weight: 400; letter-spacing: -0.01em; }
+h1 { font-size: 2.1rem; line-height: 1.05; margin: 0.3em 0 0.4em; }
+h2 { font-size: 1.45rem; line-height: 1.15; margin: 1.2em 0 0.6em; }
+h3 { font-size: 1.12rem; line-height: 1.2; margin: 0 0 0.3em; }
+a { color: var(--ink); }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+.ic { width: 1.25em; height: 1.25em; flex-shrink: 0; vertical-align: -0.25em; }
+.ic-star { color: var(--yellow-dark); }
+.ic-leaf { color: var(--green); }
+.page-title { font-size: 2.5rem; line-height: 1; margin: 12px 0 14px; }
+
+/* ---------- כותרת (מסכים פנימיים) ---------- */
+.header {
+  position: relative; display: flex; justify-content: center; align-items: center;
+  padding: calc(12px + env(safe-area-inset-top)) 16px 4px; max-width: 1100px; margin: 0 auto;
+}
+.brand { display: inline-flex; text-decoration: none; line-height: 0; }
+.profile-btn {
+  position: absolute; inset-inline-start: 16px; top: 50%; transform: translateY(-50%);
+  display: grid; place-items: center; text-decoration: none;
+}
+.app { max-width: 1100px; margin: 0 auto; padding: 8px 18px calc(100px + env(safe-area-inset-bottom)); }
+body.cooking .app { padding-top: calc(12px + env(safe-area-inset-top)); padding-bottom: 150px; }
+
+/* ---------- ניווט תחתון (קבוע) ---------- */
+.nav {
+  position: fixed; bottom: 0; inset-inline: 0; z-index: 30;
+  display: flex; justify-content: center; gap: 4px;
+  background: var(--navy); padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
+}
+.nav a {
+  flex: 1; max-width: 140px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  min-height: 56px; justify-content: center; border-radius: 18px;
+  text-decoration: none; color: rgba(255, 246, 233, 0.78); font-size: 0.8rem; font-weight: 500;
+}
+.nav a .ic { width: 25px; height: 25px; }
+.nav a.on { background: var(--yellow); color: var(--navy); font-weight: 700; }
+.nav a.on .ic { stroke-width: 2.3; }
+.nav-icon { position: relative; display: inline-flex; }
+.badge {
+  position: absolute; top: -5px; inset-inline-end: -11px;
+  background: var(--lime); color: var(--navy); border: 2px solid var(--navy);
+  border-radius: 999px; font-size: 0.68rem; padding: 0 5px; font-weight: 800; line-height: 1.4;
+}
+
+/* ---------- כפתורים ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: var(--tap); padding: 10px 20px; border-radius: 999px;
+  border: 2px solid var(--navy); background: var(--card); box-shadow: var(--pop);
+  color: var(--navy); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.12s, background 0.15s;
+}
+.btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy); }
+.btn:disabled { cursor: not-allowed; }
+.btn-primary { background: var(--yellow); }
+.btn-primary:hover:not(:disabled) { background: #FFDF5C; }
+.btn-ghost { background: var(--card); }
+.btn-wa { background: var(--wa); color: #fff; border-color: #0B5E2C; box-shadow: 0 3px 0 #0B5E2C; }
+.btn-danger { color: var(--danger); }
+.btn-big { min-height: 62px; font-size: 1.2rem; padding: 12px 26px; }
+.btn-small { min-height: 44px; padding: 6px 16px; font-size: 0.95rem; box-shadow: 0 2px 0 var(--navy); }
+.icon-btn {
+  min-width: 48px; min-height: 48px; border: 0; background: none; cursor: pointer; border-radius: 50%;
+  color: var(--navy); display: inline-grid; place-items: center; text-decoration: none;
+}
+.icon-btn .ic { width: 26px; height: 26px; }
+.icon-btn:hover { background: var(--chip); }
+.circle-btn {
+  width: 48px; height: 48px; border-radius: 50%; background: var(--card); border: 2px solid var(--navy);
+  display: grid; place-items: center; text-decoration: none; color: var(--navy); box-shadow: var(--pop);
+}
+.link { background: none; border: 0; font: inherit; color: var(--navy); text-decoration: underline; cursor: pointer; padding: 6px 2px; font-weight: 600; }
+.back { display: inline-flex; align-items: center; gap: 4px; padding: 10px 0; text-decoration: none; font-weight: 600; }
+
+/* ---------- מדבקות (Brand.sticker) ---------- */
+.stk {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  font-family: var(--f-fun); font-weight: 700; font-size: 0.8rem; line-height: 1.15; white-space: nowrap;
+  padding: 4px 11px; border-radius: 7px; border: 2px solid var(--navy);
+  background: var(--yellow); color: var(--navy); box-shadow: 2px 2px 0 var(--navy);
+}
+.stk-tl { transform: rotate(-4deg); }
+.stk-tr { transform: rotate(3deg); }
+.stk-t0 { transform: none; }
+.stk-pill { border-radius: 999px; }
+.stk-yellow { background: var(--yellow); }
+.stk-pink { background: var(--pink); }
+.stk-lime { background: var(--lime); }
+.stk-cream { background: var(--cream); }
+.stk-green { background: var(--green); color: var(--cream); }
+.stk-navy { background: var(--navy); color: var(--yellow); }
+.stk-burgundy { background: var(--burgundy); color: var(--pink); }
+.stk-burst {
+  width: 86px; height: 86px; padding: 12px; border: 0; box-shadow: none; white-space: normal; text-align: center;
+  font-size: 0.78rem; line-height: 1.05;
+  clip-path: polygon(50% 0%, 61% 12%, 77% 6%, 80% 22%, 96% 25%, 89% 40%, 100% 52%, 88% 63%, 94% 79%, 78% 81%, 74% 97%, 60% 89%, 50% 100%, 39% 89%, 25% 97%, 21% 81%, 5% 79%, 11% 63%, 0% 52%, 10% 40%, 4% 25%, 19% 22%, 23% 6%, 39% 12%);
+}
+
+/* ---------- כותרות מדור (Brand.section) ---------- */
+.sec-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin: 32px 0 14px; }
+.sec-head h2 { margin: 0; font-size: 1.9rem; line-height: 1; }
+.section-title { font-family: var(--f-display); font-size: 1.6rem; margin: 26px 0 10px; }
+
+/* ---------- כללי ---------- */
+.card { background: var(--card); border-radius: var(--radius); padding: 18px; border: 1.5px solid var(--line); margin-bottom: 14px; }
+.card h2 { margin-top: 0; }
+.muted { color: var(--muted); font-size: 0.92rem; }
+.note { display: flex; gap: 8px; align-items: flex-start; background: var(--yellow-tint); border: 1.5px solid var(--yellow-soft); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 0.95rem; }
+.note-warn { background: var(--danger-bg); border-color: var(--danger-line); }
+.hint { color: var(--muted); font-size: 0.9rem; }
+.missing { color: var(--warn); font-weight: 600; }
+.ok { color: var(--safe); font-weight: 600; }
+.center-text { text-align: center; }
+.stack { display: flex; flex-direction: column; gap: 12px; max-width: 460px; margin: 0 auto; }
+.page-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 12px; border-radius: 999px; background: var(--chip); font-size: 0.86rem; white-space: nowrap; font-weight: 500;
+}
+.chip-new { background: var(--lime-soft); color: var(--navy); font-weight: 600; }
+.chip-me { background: var(--yellow-soft); }
+.rel-high { background: var(--safe-bg); color: var(--safe); }
+.rel-medium { background: var(--warn-bg); color: var(--warn); }
+.rel-low { background: var(--danger-bg); color: var(--danger); }
+.score { display: inline-flex; align-items: center; gap: 3px; font-weight: 700; }
+.score .ic { color: var(--yellow-dark); }
+.score-new { color: var(--green); font-weight: 600; }
+.score-new .ic { color: var(--green); }
+
+/* ---------- אלרגנים: צבע סמנטי + אייקון + טקסט, תמיד ---------- */
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 8px; font-size: 0.84rem; font-weight: 600; border: 1.5px solid transparent;
+}
+.tags-mini .tag { font-size: 0.76rem; padding: 2px 7px; }
+.tags-big .tag { font-size: 1rem; padding: 7px 12px; }
+.tag-contains { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-line); }
+.tag-unclear { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-line); }
+.tag-none { background: var(--safe-bg); color: var(--safe); border-color: var(--safe-line); }
+.why { margin: 10px 0 0; padding-inline-start: 18px; font-size: 0.92rem; color: var(--muted); text-align: start; }
+.disclaimer { font-size: 0.86rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 10px; margin-bottom: 0; }
+
+/* ---------- טפסים ופילים ---------- */
+.chips-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.pill {
+  min-height: 44px; padding: 6px 16px; border-radius: 999px; border: 2px solid var(--navy);
+  background: var(--card); font: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer; color: var(--navy); white-space: nowrap;
+}
+.pill.on { background: var(--navy); color: var(--cream); }
+.pill-small { min-height: 40px; font-size: 0.88rem; }
+.pill-check {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 14px;
+  border-radius: 999px; background: var(--chip); cursor: pointer; font-weight: 500;
+}
+.pill-check input { width: 20px; height: 20px; accent-color: var(--navy); }
+.switch { display: flex; align-items: center; gap: 10px; min-height: var(--tap); cursor: pointer; font-weight: 600; }
+.switch input { width: 24px; height: 24px; accent-color: var(--navy); }
+select, .input {
+  width: 100%; min-height: var(--tap); font: inherit; padding: 10px 16px;
+  border-radius: var(--radius-sm); border: 2px solid var(--line); background: var(--card); color: var(--navy);
+}
+select:focus, .input:focus { outline: none; border-color: var(--navy); }
+textarea.input { resize: vertical; }
+.form label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; margin-bottom: 12px; }
+.form .pill-check, .form .switch { flex-direction: row; margin-bottom: 0; }
+fieldset { border: 0; padding: 0; margin: 0 0 12px; }
+legend { font-weight: 600; }
+
+.empty { text-align: center; padding: 18px 16px 30px; }
+.empty h3 { font-size: 1.4rem; margin-top: 6px; }
+.empty p { color: var(--muted); margin: 0 0 8px; }
+.empty .btn { margin-top: 8px; }
+
+/* ---------- תמונות מתכון ---------- */
+.rimg { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; background: var(--cream-deep); }
+.ph { display: grid; place-items: center; font-size: 3rem; }
+.ph span { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.12)); }
+.ph-main { background: var(--yellow-soft); }
+.ph-side { background: var(--pink-soft); }
+.ph-fish { background: var(--green-soft); }
+.ph-salad { background: var(--yellow-tint); }
+.ph-meat { background: #F6D3DE; }
+.ph-veg { background: var(--green-soft); }
+.ph-dessert { background: var(--pink-soft); }
+.rimg.thumb { width: 64px; height: 64px; aspect-ratio: 1; border-radius: 14px; font-size: 1.8rem; flex-shrink: 0; }
+.rimg.big { aspect-ratio: 16 / 11; border-radius: 0 0 34px 34px; font-size: 5rem; }
+.rimg.rate-img { aspect-ratio: 16 / 9; border-radius: var(--radius); font-size: 4.5rem; border: 3px solid var(--navy); }
+.rimg.photo-preview { max-width: 260px; aspect-ratio: 4 / 3; font-size: 3rem; }
+
+/* =====================================================================
+   דף הבית – צבע מוביל: צהוב
+   ===================================================================== */
+.page-home .app, .page-library .app { padding-top: 0; }
+.hero-header {
+  position: relative; margin: 0 -18px 50px; padding: calc(14px + env(safe-area-inset-top)) 20px 58px;
+  background: var(--yellow); border-radius: 0 0 38px 38px; overflow: visible;
+}
+.hh-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.hh-logo {
+  display: inline-flex; background: var(--cream); border: 2px solid var(--navy); border-radius: 18px;
+  padding: 5px 9px; line-height: 0; box-shadow: var(--pop);
+}
+.hh-logo .logo-mark { width: 62px; }
+.hh-avatar { line-height: 0; border-radius: 50%; }
+.hh-text { margin-top: 26px; position: relative; z-index: 1; }
+.hero-header h1 {
+  font-size: clamp(3rem, 15vw, 5rem); line-height: 0.92; margin: 12px 0 0; color: var(--navy);
+}
+.hh-burst { position: absolute; inset-inline-end: 22px; top: calc(150px + env(safe-area-inset-top)); transform: rotate(8deg); }
+.hh-burst .stk-burst { width: 84px; height: 84px; font-size: 1.1rem; }
+.hh-search {
+  position: absolute; bottom: 0; inset-inline: 18px; transform: translateY(50%); margin: 0;
+  border: 2px solid var(--navy); box-shadow: var(--pop-lg);
+}
+.search {
+  display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 999px;
+  padding: 0 20px; min-height: 60px; margin-bottom: 14px; cursor: text; border: 2px solid var(--navy);
+}
+.search .ic { width: 24px; height: 24px; color: var(--navy); }
+.search input { flex: 1; border: 0; background: none; font: inherit; font-size: 1.05rem; color: var(--navy); min-height: 56px; outline: none; min-width: 0; }
+.search:focus-within { box-shadow: 0 0 0 3px var(--lime), var(--pop-lg); }
+
+.filter-chips { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 12px; scrollbar-width: none; }
+.filter-chips::-webkit-scrollbar, .cat-row::-webkit-scrollbar, .hscroll::-webkit-scrollbar { display: none; }
+.fchip {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+  min-height: 46px; padding: 8px 16px; border-radius: 999px; border: 2px solid var(--navy);
+  background: var(--card); font: inherit; font-weight: 600; color: var(--navy); cursor: pointer;
+}
+.fchip.on { background: var(--navy); color: var(--yellow); }
+.fchip.on .ic { color: var(--yellow); }
+.fchip-sort { padding: 0 6px 0 14px; }
+.fchip-sort .sort { border: 0; background: transparent; font: inherit; font-weight: 600; color: var(--navy); min-height: 42px; padding: 0 4px; cursor: pointer; width: auto; }
+.hidden-note { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.9rem; color: var(--muted); margin: 0 0 10px; }
+
+.notices { display: grid; gap: 10px; margin: 6px 0 12px; }
+.notice {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px;
+  background: var(--card); border: 2px solid var(--navy); text-decoration: none; color: var(--navy);
+}
+.notice > .ic:first-child { width: 26px; height: 26px; padding: 9px; box-sizing: content-box; border-radius: 50%; background: var(--yellow); color: var(--navy); }
+.notice div { flex: 1; display: flex; flex-direction: column; }
+.notice b { font-family: var(--f-display); font-weight: 400; font-size: 1.1rem; }
+.notice span { color: var(--muted); font-size: 0.9rem; }
+.notice-cook > .ic:first-child { background: var(--pink); }
+.notice-rate > .ic:first-child { background: var(--lime); }
+.notice-warn > .ic:first-child { background: var(--danger-bg); color: var(--danger); }
+.quick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0 6px; }
+
+/* מנה מומלצת – בלוק ירוק עמוק */
+.feature {
+  position: relative; background: var(--green); color: var(--cream); border-radius: 30px; overflow: hidden; margin-top: 18px;
+}
+.feature-img { display: block; position: relative; }
+.feature-img .rimg { border-radius: 0; aspect-ratio: 16 / 11; }
+.feature-burst { position: absolute; bottom: -30px; inset-inline-start: 16px; z-index: 2; }
+.feature-burst .stk-burst { width: 96px; height: 96px; font-size: 0.86rem; }
+.feature-body { padding: 18px 20px 22px; }
+.feature-kicker { font-family: var(--f-fun); font-weight: 700; color: var(--lime); font-size: 0.95rem; }
+.feature h2 { color: var(--cream); font-size: 2.3rem; margin: 2px 0 8px; line-height: 1; }
+.feature h2 a { color: inherit; text-decoration: none; }
+.feature .rcard-meta { justify-content: flex-start; color: var(--cream); }
+.feature .meta-item, .feature .score-new { color: var(--cream); background: rgba(255, 255, 255, 0.12); }
+.feature .score { color: var(--cream); }
+.feature .score .ic { color: var(--yellow); }
+.feature-cta { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+.feature-cta .btn-primary { flex: 1; }
+
+/* פס ורוד: האהובים של המשפחה */
+.band { margin: 30px -18px 0; padding: 4px 18px 22px; }
+.band .sec-head { margin-top: 22px; }
+.band-pink { background: var(--pink); }
+.hscroll { display: flex; gap: 14px; overflow-x: auto; scrollbar-width: none; padding: 4px 2px 6px; scroll-snap-type: x mandatory; }
+.mini {
+  flex: 0 0 190px; scroll-snap-align: start; text-decoration: none; color: var(--navy);
+  display: flex; flex-direction: column; gap: 3px;
+}
+.mini-img { position: relative; }
+.mini-img .rimg { aspect-ratio: 1; border-radius: 22px; border: 2px solid var(--navy); }
+.mini-rank {
+  position: absolute; top: 8px; inset-inline-start: 8px; font-family: var(--f-display); font-size: 1.3rem;
+  background: var(--navy); color: var(--yellow); border-radius: 12px; padding: 0 9px; line-height: 1.5;
+}
+.mini b { font-family: var(--f-display); font-weight: 400; font-size: 1.15rem; line-height: 1.15; margin-top: 6px; }
+.mini-meta { font-size: 0.86rem; display: flex; gap: 4px; align-items: center; }
+
+/* מה יש במקרר – בלוק כחול כהה */
+.pantry { background: var(--navy); color: var(--cream); border-radius: 30px; padding: 4px 18px 18px; margin-top: 30px; }
+.pantry .sec-head h2 { color: var(--cream); }
+.pantry .sec-head { margin-top: 20px; }
+.pantry-search { border-color: var(--lime); }
+.pantry-hint { color: rgba(255, 246, 233, 0.8); margin: 4px 4px 0; }
+.pantry-row {
+  display: flex; align-items: center; gap: 12px; padding: 10px; margin-top: 10px; border-radius: 18px;
+  background: var(--cream); color: var(--navy); text-decoration: none;
+}
+.pantry-row > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pantry-row b { font-family: var(--f-display); font-weight: 400; font-size: 1.1rem; }
+.pantry-row span { font-size: 0.86rem; color: var(--muted); }
+.pantry-row progress { width: 100%; height: 8px; margin-top: 4px; appearance: none; -webkit-appearance: none; border: 0; border-radius: 99px; background: var(--cream-deep); overflow: hidden; }
+.pantry-row progress::-webkit-progress-bar { background: var(--cream-deep); border-radius: 99px; }
+.pantry-row progress::-webkit-progress-value { background: var(--green); border-radius: 99px; }
+.pantry-row progress::-moz-progress-bar { background: var(--green); border-radius: 99px; }
+
+/* קטגוריות – אריחים צבעוניים */
+.sec-all { margin-top: 36px; }
+.cat-row { display: flex; gap: 10px; overflow-x: auto; padding: 6px 2px 14px; scrollbar-width: none; }
+.cat-tile {
+  flex: 0 0 auto; min-width: 86px; min-height: 86px; padding: 8px 12px; border-radius: 22px; border: 2px solid var(--navy);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font: inherit; font-family: var(--f-fun); font-weight: 700; font-size: 0.92rem; color: var(--navy); cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.cat-emoji { font-size: 1.9rem; line-height: 1; }
+.cat-icon { width: 52px; height: 52px; object-fit: contain; display: block; margin-top: -4px; filter: drop-shadow(0 2px 2px rgba(16, 38, 77, 0.18)); }
+.cat-all { background: var(--cream); }
+.cat-main { background: var(--yellow); }
+.cat-side { background: var(--pink); }
+.cat-fish { background: var(--green-soft); }
+.cat-meat { background: var(--burgundy); color: var(--pink); }
+.cat-veg { background: var(--green); color: var(--cream); }
+.cat-salad { background: var(--yellow-tint); }
+.cat-dessert { background: var(--pink-soft); }
+.cat-tile.on { transform: translateY(-2px); box-shadow: var(--pop-lg); outline: 3px solid var(--navy); outline-offset: 2px; }
+.lib-searching .home-extras { display: none; }
+
+/* ---------- כרטיסי מתכון: מגזין ---------- */
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px 14px; }
+.rcard { position: relative; transition: transform 0.15s; }
+.rcard:hover { transform: translateY(-3px); }
+.rcard-img { position: relative; }
+.rcard-img .rimg { aspect-ratio: 4 / 5; border-radius: 22px; }
+.rcard-cat { position: absolute; bottom: 10px; inset-inline-start: 10px; z-index: 1; }
+.rcard-burst { position: absolute; top: -12px; inset-inline-start: -8px; z-index: 2; }
+.rcard-burst .stk-burst { width: 72px; height: 72px; font-size: 0.7rem; }
+.rcard-body { padding: 10px 2px 2px; }
+.rcard h3 { font-size: 1.22rem; margin-bottom: 4px; }
+.stretched { text-decoration: none; color: inherit; }
+.stretched::after { content: ""; position: absolute; inset: 0; border-radius: 22px; }
+.rcard-meta { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; font-size: 0.86rem; }
+.meta-item { display: inline-flex; align-items: center; gap: 3px; color: var(--muted); font-weight: 500; }
+.meta-item .ic { width: 1.05em; height: 1.05em; }
+.rcard .score, .rcard .score-new { font-size: 0.92rem; }
+/* כרטיס רחב: כל חמישי, על רקע צבעוני */
+.rcard-wide { grid-column: 1 / -1; display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; align-items: center; padding: 10px; border-radius: 28px; border: 2px solid var(--navy); }
+.rcard-wide .rcard-img .rimg { aspect-ratio: 1; }
+.rcard-wide h3 { font-size: 1.55rem; line-height: 1.05; }
+.rcard-wide .rcard-body { padding: 4px 0; }
+.rcard-wide .meta-item { color: var(--navy); }
+.tone-yellow { background: var(--yellow); }
+.tone-green { background: var(--green-soft); }
+.tone-pink { background: var(--pink); }
+.fav {
+  position: absolute; top: 10px; inset-inline-end: 10px; z-index: 3;
+  width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--navy); background: var(--card);
+  display: grid; place-items: center; cursor: pointer; color: var(--navy);
+}
+.fav .ic { width: 22px; height: 22px; }
+.fav.on { background: var(--pink); color: var(--burgundy); }
+
+/* =====================================================================
+   מתכון – צבע מוביל: ירוק עמוק (מדבקות) על קרם
+   ===================================================================== */
+.page-recipe .app { padding-top: 0; }
+.recipe-hero { position: relative; margin: 0 -18px 16px; }
+.back-float { position: absolute; top: calc(14px + env(safe-area-inset-top)); inset-inline-start: 14px; }
+.recipe-hero .fav { top: calc(14px + env(safe-area-inset-top)); inset-inline-end: 14px; width: 48px; height: 48px; }
+.recipe-head { margin-bottom: 14px; }
+.recipe-head h1 { font-size: clamp(2.3rem, 10vw, 3.4rem); line-height: 0.98; margin: 10px 0 12px; }
+.recipe-stickers { display: flex; flex-wrap: wrap; gap: 8px; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.allergy-box { background: var(--card); border: 2.5px solid var(--navy); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 16px; }
+.allergy-box h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 1.35rem; }
+.stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+.stat { border-radius: 22px; padding: 14px; border: 2px solid var(--navy); text-align: center; background: var(--card); }
+.stat:nth-child(1) { background: var(--yellow); }
+.stat:nth-child(2) { background: var(--green-soft); }
+.stat:nth-child(3) { background: var(--pink-soft); }
+.stat:nth-child(4) { background: var(--cream-deep); }
+.stat .muted { color: var(--navy-soft); }
+.stat-label { font-family: var(--f-fun); font-weight: 700; font-size: 0.9rem; }
+.stat-val { font-family: var(--f-display); font-size: 1.9rem; line-height: 1.1; margin: 4px 0; display: flex; justify-content: center; align-items: center; gap: 4px; }
+.stat-val .chip { font-family: var(--f-body); font-size: 0.95rem; }
+.notes h2 { display: flex; align-items: center; gap: 6px; }
+.notes p { margin: 6px 0; }
+.feedback { margin-bottom: 8px; }
+.feedback .sec-head { margin-top: 14px; }
+.fb {
+  flex: 0 0 210px; scroll-snap-align: start; border-radius: 22px; padding: 14px; border: 2px solid var(--navy);
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; gap: 2px 10px; align-items: center; position: relative;
+}
+.fb .avatar { grid-row: span 2; }
+.fb b { font-family: var(--f-display); font-weight: 400; font-size: 1.05rem; }
+.fb p { margin: 0; font-size: 0.92rem; grid-column: 2; }
+.fb-emoji { position: absolute; top: -12px; inset-inline-end: 10px; font-size: 1.9rem; }
+.fb-3 { background: var(--green-soft); }
+.fb-2 { background: var(--yellow-tint); }
+.fb-1 { background: var(--pink-soft); }
+.ing-list { list-style: none; padding: 0; margin: 0; }
+.ing-list li { display: flex; gap: 10px; padding: 9px 6px; border-bottom: 1px solid var(--line); border-radius: 8px; }
+.ing-list .qty { font-weight: 700; min-width: 80px; flex-shrink: 0; }
+.ing-contains { background: var(--danger-bg); }
+.ing-unclear { background: var(--warn-bg); }
+.step-list { padding-inline-start: 24px; }
+.step-list li { margin-bottom: 12px; }
+.step-list li::marker { font-family: var(--f-display); color: var(--green); }
+.cue-small { display: flex; gap: 4px; color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+.two-col { display: grid; grid-template-columns: 1fr; gap: 0 14px; }
+.admin-bar { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+
+.actions-sticky {
+  position: sticky; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 10;
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  padding: 14px 0 6px; margin: 10px 0; background: linear-gradient(transparent, var(--bg) 30%);
+}
+.actions-sticky .btn-big { flex: 1; min-width: 150px; }
+.actions-sticky .btn-primary { flex: 2; }
+.actions-sticky .confirm { width: 100%; }
+.actions-sticky .btn:disabled, .cook-nav .btn:disabled { background: #EEE6D8; color: #8D93A1; border-color: #CFC6B6; box-shadow: none; }
+.page-rate .actions-sticky, .page-finish .actions-sticky { position: static; background: none; }
+.rimg.rate-img.small { aspect-ratio: 21 / 9; font-size: 3.4rem; }
+
+/* ---------- רשימות ---------- */
+.list-card {
+  display: flex; align-items: center; gap: 14px; padding: 10px 14px 10px 10px; margin-bottom: 10px;
+  background: var(--card); border-radius: 18px; border: 2px solid var(--navy); text-decoration: none; color: var(--navy);
+}
+.list-card > div { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.list-card b { font-family: var(--f-display); font-weight: 400; font-size: 1.1rem; }
+.big-emoji { font-size: 2rem; }
+
+/* ---------- בניית ארוחה – צבע מוביל: ליים ---------- */
+.seg { display: flex; background: var(--card); border: 2px solid var(--navy); border-radius: 999px; padding: 4px; margin-bottom: 10px; }
+.seg-btn { flex: 1; min-height: 44px; border: 0; background: none; font: inherit; font-weight: 700; border-radius: 999px; cursor: pointer; color: var(--navy); }
+.seg-btn.on { background: var(--yellow); }
+.slots { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.slot { display: flex; gap: 14px; align-items: center; background: var(--card); border-radius: 22px; padding: 10px; border: 2px solid var(--line); }
+.slot-on { border-color: var(--navy); background: var(--yellow-tint); }
+.slot-img { width: 76px; flex-shrink: 0; }
+.slot-img .rimg { aspect-ratio: 1; border-radius: 16px; font-size: 2rem; }
+.slot-body { flex: 1; min-width: 0; }
+.slot-label { font-family: var(--f-display); font-size: 1.1rem; display: block; margin-bottom: 4px; }
+
+/* ---------- טיימרים ---------- */
+.timerbar {
+  position: sticky; top: 0; z-index: 25; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+  padding: 8px 16px; background: var(--yellow); border-bottom: 2px solid var(--navy);
+}
+.timer { display: flex; align-items: center; gap: 8px; background: var(--card); border: 2px solid var(--navy); border-radius: 999px; padding: 2px 4px 2px 14px; }
+.timer-time { font-weight: 800; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.timer-label { font-size: 0.85rem; color: var(--muted); }
+.timer .icon-btn { min-width: 40px; min-height: 40px; }
+.timer .icon-btn .ic { width: 20px; height: 20px; }
+.timer-done { background: var(--danger); color: #fff; animation: pulse 1s infinite; }
+.timer-done .timer-label, .timer-done .icon-btn { color: #fff; }
+@keyframes pulse { 50% { transform: scale(1.04); } }
+
+/* =====================================================================
+   בישול מודרך – נקי, בלי הסחות. המותג רק בפרטים.
+   ===================================================================== */
+.cook-top { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; }
+.cook-count { text-align: center; font-family: var(--f-fun); font-size: 1.2rem; font-weight: 700; }
+.dish-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 8px 2px; justify-content: center; }
+.stepper { list-style: none; display: flex; align-items: center; max-width: 520px; padding: 4px 6px; margin: 12px auto 6px; overflow-x: auto; scrollbar-width: none; }
+.stepper::-webkit-scrollbar { display: none; }
+.stepper li { display: flex; align-items: center; flex: 1; }
+.stepper li:first-child { flex: 0 0 auto; }
+.stepper li + li::before { content: ""; flex: 1; min-width: 6px; height: 4px; background: var(--line); border-radius: 2px; }
+.stepper li.past + li::before, .stepper li.cur::before { background: var(--navy); }
+.stepper button {
+  flex-shrink: 0; width: clamp(36px, 10vw, 46px); height: clamp(36px, 10vw, 46px); border-radius: 50%;
+  border: 2px solid var(--line); background: var(--card); color: var(--navy-soft);
+  font: inherit; font-weight: 700; font-size: 1.1rem; cursor: pointer; display: grid; place-items: center;
+}
+.stepper .past button { background: var(--navy); border-color: var(--navy); color: var(--yellow); }
+.stepper .past button .ic { width: 20px; height: 20px; stroke-width: 3; }
+.stepper .cur button { background: var(--yellow); border-color: var(--navy); color: var(--navy); box-shadow: 0 0 0 5px rgba(255, 213, 42, 0.35); }
+.cook-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+.cook-step { text-align: center; padding: 6px 0; }
+.cook-kicker { font-family: var(--f-fun); font-weight: 700; color: var(--green); }
+.cook-text { font-family: var(--f-body); font-weight: 800; font-size: 1.8rem; line-height: 1.35; margin: 14px 0; letter-spacing: 0; }
+.temp { display: inline-flex; align-items: center; gap: 14px; margin: 6px auto 14px; font-family: var(--f-display); font-size: 3.8rem; direction: ltr; }
+.temp-ic { width: 60px; height: 60px; color: var(--burgundy); stroke-width: 1.6; }
+.step-ings { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 10px 0 16px; }
+.ing-chip { background: var(--card); border: 2px solid var(--line); border-radius: 999px; padding: 8px 16px; font-size: 1.05rem; }
+.btn-timer {
+  display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; max-width: 420px; margin: 0 auto 16px;
+  min-height: 80px; border-radius: var(--radius); border: 2.5px solid var(--navy); background: var(--navy); color: var(--cream);
+  font: inherit; color: var(--navy); cursor: pointer; box-shadow: var(--pop);
+}
+.btn-timer:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy); }
+.btn-timer .ic { width: 38px; height: 38px; color: var(--yellow); }
+.btn-timer span { display: flex; flex-direction: column; text-align: start; }
+.btn-timer b { font-family: var(--f-display); font-weight: 400; font-size: 1.7rem; line-height: 1.1; }
+.btn-timer small { color: rgba(255, 246, 233, 0.8); font-size: 0.9rem; }
+.tip {
+  display: flex; align-items: center; gap: 14px; text-align: start; max-width: 560px; margin: 10px auto;
+  background: var(--yellow-tint); border: 2px solid var(--yellow); border-radius: var(--radius); padding: 16px 20px;
+}
+.tip b { font-family: var(--f-fun); font-size: 1.1rem; }
+.tip p { margin: 2px 0 0; font-size: 1.05rem; }
+.tip-ic { width: 40px; height: 40px; color: var(--yellow-dark); }
+.drawer { background: var(--card); border-radius: var(--radius); padding: 10px 18px; border: 2px solid var(--line); }
+.drawer summary { font-weight: 700; min-height: var(--tap); display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.intro-dish { background: var(--card); border-radius: var(--radius); padding: 16px; border: 2px solid var(--line); margin-bottom: 14px; text-align: start; }
+.intro-head { display: flex; align-items: center; gap: 12px; }
+.check-list { list-style: none; padding: 0; margin: 10px 0 0; }
+.check-list label { display: flex; align-items: center; gap: 12px; min-height: 46px; font-size: 1.05rem; }
+.check-list input { width: 26px; height: 26px; accent-color: var(--navy); }
+.cook-nav {
+  position: fixed; bottom: 0; inset-inline: 0; z-index: 30;
+  display: grid; grid-template-columns: 2.2fr 1fr; gap: 12px;
+  padding: 14px 18px calc(14px + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, var(--bg) 25%);
+}
+.cook-nav .btn { min-height: 70px; font-size: 1.3rem; white-space: nowrap; padding-inline: 14px; }
+.cook-nav .btn-primary .ic { width: 26px; height: 26px; stroke-width: 2.5; }
+
+/* =====================================================================
+   סיום ודירוג – צבע מוביל: ורוד
+   ===================================================================== */
+body.page-rate, body.page-finish, body.page-share { background: var(--pink-soft); }
+body.page-rate .actions-sticky, body.page-finish .actions-sticky { background: none; }
+.celebrate { text-align: center; margin: 10px 0 18px; }
+.celebrate h1 { font-size: clamp(2.3rem, 10vw, 3.2rem); margin: 10px 0 0; line-height: 1; }
+.celebrate .sub { font-size: 1.25rem; margin: 6px 0 0; font-weight: 500; }
+.burst { position: relative; width: 150px; height: 120px; margin: 0 auto; display: grid; place-items: center; }
+.check-circle {
+  width: 96px; height: 96px; border-radius: 50%; background: var(--yellow); border: 3px solid var(--navy); display: grid; place-items: center;
+  box-shadow: var(--pop-lg); animation: pop 0.4s ease-out;
+}
+.check-circle .ic { width: 54px; height: 54px; color: var(--navy); stroke-width: 3.2; }
+.burst i { position: absolute; width: 7px; height: 20px; border-radius: 4px; background: var(--navy); }
+.burst i:nth-child(1) { top: 6px; left: 22px; transform: rotate(-35deg); background: var(--burgundy); }
+.burst i:nth-child(2) { top: 40px; left: 4px; transform: rotate(-70deg); }
+.burst i:nth-child(3) { top: 78px; left: 14px; transform: rotate(-120deg); width: 6px; height: 14px; background: var(--green); }
+.burst i:nth-child(4) { top: 6px; right: 22px; transform: rotate(35deg); background: var(--green); }
+.burst i:nth-child(5) { top: 40px; right: 4px; transform: rotate(70deg); }
+.burst i:nth-child(6) { top: 78px; right: 14px; transform: rotate(120deg); width: 6px; height: 14px; background: var(--burgundy); }
+@keyframes pop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+.finish-dish { border: 2px solid var(--navy); }
+.finish-dish .dish-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.finish-dish h2 { margin: 0; }
+.q { font-weight: 700; margin: 14px 0 4px; }
+.yesno { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.choice, .rate-btn {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  border-radius: var(--radius); border: 2.5px solid var(--navy); background: var(--card);
+  font: inherit; font-family: var(--f-fun); font-weight: 700; color: var(--navy); cursor: pointer; padding: 12px 8px; min-height: 110px;
+  transition: transform 0.18s cubic-bezier(.3, 1.6, .5, 1), box-shadow 0.15s, background 0.15s;
+}
+.choice-emoji, .rate-emoji { font-size: 2.6rem; line-height: 1; transition: transform 0.2s; }
+.choice.on { background: var(--yellow); box-shadow: var(--pop-lg); transform: translateY(-3px) rotate(-2deg); }
+.choice.on.choice-no { background: var(--pink); }
+.rate-dish { margin-bottom: 26px; }
+.rate-dish h2 { text-align: center; margin: 14px 0 10px; font-size: 1.7rem; }
+.rate-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.rate-btn { min-height: 150px; }
+.rate-btn[data-v="3"] { background: var(--green-soft); }
+.rate-btn[data-v="2"] { background: var(--yellow-tint); }
+.rate-btn[data-v="1"] { background: var(--card); }
+.rate-emoji { font-size: 3.6rem; }
+.rate-label { font-size: 1.02rem; line-height: 1.2; text-align: center; }
+.rate-btn.on { transform: translateY(-4px) rotate(-3deg) scale(1.03); box-shadow: var(--pop-lg); }
+.rate-btn.on .rate-emoji { transform: scale(1.18); }
+.rate-btn[data-v="3"].on { background: var(--green); color: var(--cream); }
+.rate-btn[data-v="2"].on { background: var(--yellow); }
+.rate-btn[data-v="1"].on { background: var(--pink); }
+/* מדבקת תגובה על הבחירה – קישוט בלבד */
+.rate-btn.on::after {
+  position: absolute; top: -14px; inset-inline-end: -6px; transform: rotate(8deg);
+  font-family: var(--f-fun); font-weight: 700; font-size: 0.78rem; padding: 3px 9px; border-radius: 7px;
+  background: var(--navy); color: var(--yellow); white-space: nowrap; animation: pop 0.3s ease-out;
+}
+.rate-btn[data-v="3"].on::after { content: "יאמי!"; }
+.rate-btn[data-v="2"].on::after { content: "סבבה"; }
+.rate-btn[data-v="1"].on::after { content: "לא בשבילי"; }
+.kid .rate-btn { min-height: 160px; }
+.kid .rate-emoji { font-size: 4.6rem; }
+.reasons { justify-content: center; margin-top: 14px; }
+.note-input {
+  display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 0 18px; min-height: 58px;
+  background: var(--card); border: 2px solid var(--navy); border-radius: 20px; cursor: text;
+}
+.note-input .ic { color: var(--muted); }
+.note-input input { flex: 1; border: 0; background: none; font: inherit; color: var(--navy); min-height: 54px; outline: none; }
+
+/* ---------- כניסה – צבע מוביל: צהוב ---------- */
+body.page-login { background: var(--yellow); }
+.page-login .app { padding-top: calc(12px + env(safe-area-inset-top)); padding-bottom: 40px; }
+.login { max-width: 460px; margin: 4vh auto 0; text-align: center; }
+.login h1 { font-size: 2.6rem; }
+.login .sub { font-size: 1.15rem; margin-bottom: 18px; font-weight: 500; }
+.login .card { border: 2.5px solid var(--navy); box-shadow: var(--pop-lg); }
+.login form { display: flex; flex-direction: column; gap: 12px; text-align: start; font-weight: 600; }
+.login input { font: inherit; font-size: 1.3rem; text-align: center; letter-spacing: 2px; min-height: 60px; border: 2px solid var(--navy); border-radius: 999px; }
+.login input:focus { outline: none; box-shadow: 0 0 0 3px var(--lime); }
+.login .hint { color: var(--navy-soft); }
+.who-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+.who {
+  display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 8px;
+  border-radius: var(--radius); border: 2.5px solid var(--navy); background: var(--cream); box-shadow: var(--pop);
+  font: inherit; font-family: var(--f-display); font-size: 1.2rem; color: var(--navy); cursor: pointer; min-height: 120px;
+}
+.who:nth-child(5n+1) { background: var(--cream); }
+.who:nth-child(5n+2) { background: var(--pink); }
+.who:nth-child(5n+3) { background: var(--green-soft); }
+.who:nth-child(5n+4) { background: #fff; }
+.who:nth-child(5n+5) { background: var(--pink-soft); }
+.who:hover { transform: translateY(-2px); }
+
+/* ---------- עורך ומשפחה ---------- */
+.edit-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+.photo-field { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-bottom: 14px; }
+.photo-actions { display: flex; flex-direction: column; gap: 8px; }
+.photo-actions label { flex-direction: row; margin: 0; }
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.row2 { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+.ing-row { display: grid; grid-template-columns: 110px 1fr 48px; gap: 6px; margin-bottom: 6px; }
+.step-row { position: relative; background: var(--bg); border-radius: 20px; padding: 12px 12px 2px; margin-bottom: 10px; }
+.step-row > .icon-btn { position: absolute; top: 4px; inset-inline-end: 4px; }
+.step-num { width: 32px; height: 32px; border-radius: 50%; background: var(--yellow); border: 2px solid var(--navy); display: grid; place-items: center; font-weight: 800; margin-bottom: 6px; }
+.step-row label { font-size: 0.85rem; }
+.raw { white-space: pre-wrap; font-family: inherit; font-size: 0.9rem; background: var(--bg); padding: 12px; border-radius: 14px; max-height: 320px; overflow: auto; }
+.member summary { list-style: none; cursor: pointer; }
+.member summary::-webkit-details-marker { display: none; }
+.member-head { display: flex; gap: 12px; align-items: center; }
+.member-head b { font-family: var(--f-display); font-weight: 400; font-size: 1.25rem; }
+.member[open] .member-head { margin-bottom: 12px; }
+.invite { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-top: 1px dashed var(--line); padding-top: 12px; margin-top: 6px; }
+.invite code { background: var(--bg); padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; }
+
+.toast {
+  position: fixed; bottom: calc(88px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--navy); color: var(--yellow); padding: 12px 22px; border-radius: 999px; font-weight: 700;
+  opacity: 0; pointer-events: none; transition: all 0.25s; z-index: 50; max-width: 90vw; text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* =====================================================================
+   רכיבי מותג (js/brand.js): לוגו, דמויות, תמונות פרופיל, עידוד
+   ===================================================================== */
+.logo { display: block; height: auto; }
+.logo-mark { width: 92px; }
+.header .logo-mark { width: 70px; }
+.logo-family { width: min(100%, 420px); margin: 0 auto; }
+.login .logo-mark { margin: 0 auto 6px; width: 110px; }
+.login-welcome { margin-top: 1vh; }
+.login-welcome .sub { margin-top: -4px; }
+
+.mascot { display: block; height: auto; margin-inline: auto; user-select: none; -webkit-user-drag: none; }
+.mascot-sm { width: 76px; }
+.mascot-md { width: 150px; }
+.mascot-lg { width: 180px; }
+.mascot-xl { width: min(100%, 520px); }
+
+.avatar {
+  display: inline-grid; place-items: center; flex-shrink: 0; border-radius: 50%; overflow: hidden;
+  background: var(--cream); color: var(--navy); font-weight: 800;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--navy);
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.avatar-sm { width: 40px; height: 40px; font-size: 1rem; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--navy); }
+.avatar-md { width: 50px; height: 50px; font-size: 1.3rem; }
+.avatar-lg { width: 76px; height: 76px; font-size: 1.8rem; }
+.avatar-letter { background: var(--yellow-soft); }
+#me-avatar { display: contents; }
+
+.celebrate-mascot .mascot-stage { position: relative; width: 210px; margin: 0 auto; padding-top: 6px; }
+.celebrate-mascot .mascot-stage::before {
+  content: ""; position: absolute; inset: 18px 10px 0; border-radius: 50%;
+  background: radial-gradient(circle, var(--yellow) 0 56%, transparent 58%);
+}
+.celebrate-mascot .mascot { position: relative; animation: mascot-pop .5s cubic-bezier(.3,1.6,.5,1) both; }
+.spark { position: absolute; width: 7px; height: 18px; border-radius: 4px; background: var(--navy); z-index: 1; }
+.spark.s1 { top: 10px; right: 18px; transform: rotate(30deg); background: var(--burgundy); }
+.spark.s2 { top: 40px; right: 2px; transform: rotate(70deg); }
+.spark.s3 { top: 14px; left: 20px; transform: rotate(-30deg); background: var(--green); }
+@keyframes mascot-pop { from { transform: scale(.7) translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.cheer { display: flex; align-items: flex-end; gap: 10px; margin-top: 18px; }
+.cheer .mascot { margin: 0; flex-shrink: 0; }
+.cheer-bubble {
+  position: relative; margin: 0 0 14px; padding: 10px 16px; background: var(--card); border: 2px solid var(--navy); border-radius: 18px;
+  font-family: var(--f-fun); font-weight: 600; font-size: 1.05rem;
+}
+
+.family-banner { background: var(--yellow); border: 2px solid var(--navy); border-radius: var(--radius); padding: 10px 10px 0; margin-bottom: 14px; overflow: hidden; }
+.family-banner .mascot { width: min(100%, 460px); aspect-ratio: 720 / 424; }
+.who .avatar { margin-bottom: 2px; }
+
+.modal-wrap { position: fixed; inset: 0; z-index: 100; background: rgba(16, 38, 77, 0.5); display: grid; place-items: center; padding: 20px; }
+.modal { background: var(--card); border: 2.5px solid var(--navy); border-radius: var(--radius); padding: 22px; max-width: 380px; width: 100%; box-shadow: var(--pop-lg); text-align: center; }
+.modal p { font-size: 1.1rem; font-weight: 600; margin: 0 0 16px; }
+.modal-actions { display: flex; gap: 10px; justify-content: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; } /* מעברים עדינים מוגדרים בסוף הקובץ */
+}
+
+/* ---------- טלפון קטן ---------- */
+@media (max-width: 480px) {
+  .mascot-lg { width: 140px; }
+  .celebrate-mascot .mascot-stage { width: 170px; }
+  .mascot-md { width: 128px; }
+}
+@media (max-width: 380px) {
+  .rate-label { font-size: 0.9rem; }
+  .grid { gap: 18px 10px; }
+  .rcard-wide { grid-template-columns: 1fr; }
+}
+
+/* ---------- טאבלט ומסך גדול ---------- */
+@media (min-width: 700px) {
+  .grid { grid-template-columns: repeat(3, 1fr); }
+  .slots { grid-template-columns: repeat(2, 1fr); }
+  .two-col { grid-template-columns: 1fr 1.4fr; }
+  .quick { max-width: 520px; }
+  .recipe-hero { margin: 0 0 16px; }
+  .rimg.big { border-radius: 0 0 34px 34px; max-height: 440px; }
+  .stats { grid-template-columns: repeat(4, 1fr); }
+  .rate-dish, .finish-dish, .celebrate { max-width: 620px; margin-inline: auto; }
+  .page-rate .actions-sticky, .page-finish .actions-sticky { max-width: 620px; margin-inline: auto; }
+  .hero-header { margin: 12px 0 54px; border-radius: 38px; padding: 22px 34px 62px; }
+  .hh-burst { inset-inline-end: 60px; top: 90px; }
+  .hh-burst .stk-burst { width: 120px; height: 120px; font-size: 1.5rem; }
+  .hh-search { inset-inline: 34px; max-width: 640px; }
+  .hh-logo .logo-mark { width: 78px; }
+  .feature { display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; }
+  .feature-img .rimg { aspect-ratio: 5 / 4; height: 100%; }
+  .feature-burst { bottom: auto; top: 16px; }
+  .feature-body { padding: 24px 28px; }
+  .feature h2 { font-size: 3rem; }
+  .band { margin: 30px 0 0; border-radius: 30px; padding: 4px 24px 24px; }
+  .mini { flex-basis: 220px; }
+}
+@media (min-width: 900px) {
+  body { font-size: 18px; }
+  .grid { grid-template-columns: repeat(4, 1fr); }
+  .rcard-wide { grid-column: span 2; }
+  .cook-grid { grid-template-columns: 320px 1fr; align-items: start; }
+  .cook-main.full { grid-column: 1 / -1; max-width: 760px; margin: 0 auto; width: 100%; }
+  .cook-grid aside { position: sticky; top: 20px; max-height: calc(100vh - 220px); overflow: auto; }
+  .cook-text { font-size: 2.5rem; }
+  .temp { font-size: 4.6rem; }
+  .tip p { font-size: 1.2rem; }
+  .edit-grid { grid-template-columns: 1.5fr 1fr; align-items: start; }
+  .edit-side { position: sticky; top: 20px; }
+  .cook-nav { max-width: 900px; margin: 0 auto; }
+}
+.feedback .hscroll { padding-top: 16px; }
+.btn-timer { box-shadow: 0 3px 0 var(--yellow-dark); }
+
+/* סגירת דף הבית – לוגו נגטיב על כחול כהה, ממשיך לתוך סרגל הניווט */
+.home-footer {
+  margin: 40px -18px calc(-100px - env(safe-area-inset-bottom)); padding: 30px 18px calc(120px + env(safe-area-inset-bottom));
+  background: var(--navy); text-align: center; border-radius: 38px 38px 0 0;
+}
+.logo-family-negative { width: min(100%, 360px); margin: 0 auto; }
+.home-footer p { color: rgba(255, 246, 233, 0.75); font-family: var(--f-fun); font-weight: 600; margin: 6px 0 0; }
+@media (min-width: 700px) { .home-footer { margin-inline: 0; } }
+
+/* מסך פתיחה – רקע מנטה עדין, הלוגו המקורי */
+body.page-login.login-dark { background: var(--green-soft); color: var(--navy); }
+.logo-family-negative { width: min(100%, 420px); margin: 0 auto; }
+.login-dark .hint b { color: var(--green); }
+
+/* =====================================================================
+   מעבר "תחושה" (בהשראת עקרונות העיצוב של אפל):
+   תגובה מיידית בלחיצה, שחרור רך, בלי השהיית מגע, פוקוס גלוי על רקע כהה.
+   לא משנה צבעים, פריסה או החלטות מותג.
+   ===================================================================== */
+:root {
+  /* קירוב של קפיץ בלי קפיצה (damping 1.0, response ~0.35) */
+  --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* בלי הבהוב אפור של iOS ובלי השהיית לחיצה כפולה */
+a, button, label, summary, select, input[type="checkbox"], .stretched {
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+
+/* פס גלילה אופקי לא "גונב" את מחוות החזרה של הדפדפן */
+.hscroll, .cat-row, .filter-chips, .dish-tabs, .stepper { overscroll-behavior-x: contain; }
+
+/* מספרים שלא קופצים ברוחב */
+.score, .stat-val, .meta-item, .mini-rank, .badge, .cook-count, .temp { font-variant-numeric: tabular-nums; }
+
+/* ---------- תגובה בלחיצה: מיידית בלחיצה, משתחררת ברכות ---------- */
+.fchip, .pill, .seg-btn, .cat-tile, .who, .list-card, .notice, .pantry-row, .mini, .rcard,
+.fav, .circle-btn, .icon-btn, .nav a, .stepper button, .btn-timer, .pill-check, .drawer summary,
+.choice, .rate-btn, .slot {
+  transition: transform 0.32s var(--ease-settle), box-shadow 0.2s var(--ease-settle),
+              background-color 0.15s, color 0.15s;
+}
+.btn { transition: transform 0.28s var(--ease-settle), box-shadow 0.28s var(--ease-settle), background-color 0.15s; }
+.btn:active:not(:disabled), .btn-timer:active { transition-duration: 0.05s; }
+
+.fchip:active, .pill:active:not(:disabled), .seg-btn:active, .pill-check:active,
+.list-card:active, .notice:active, .pantry-row:active, .slot:active,
+.circle-btn:active, .fav:active, .icon-btn:active, .stepper button:active {
+  transform: scale(0.96); transition-duration: 0.05s;
+}
+.cat-tile:active, .who:active, .mini:active, .rcard:active, .choice:active, .rate-btn:active {
+  transform: scale(0.97); transition-duration: 0.05s;
+}
+.nav a:active { transform: scale(0.94); transition-duration: 0.05s; }
+.circle-btn:active, .fav:active { box-shadow: 0 1px 0 var(--navy); }
+.icon-btn:active { background: var(--chip); }
+
+/* ריחוף רק במכשירים עם עכבר – בטלפון הוא "נתקע" אחרי לחיצה */
+@media (hover: none) {
+  .rcard:hover, .who:hover { transform: none; }
+  .icon-btn:hover { background: none; }
+  .btn-primary:hover:not(:disabled) { background: var(--yellow); }
+}
+
+/* ---------- פוקוס: טבעת ליים על משטחים כהים (ליים מותר בטבעת פוקוס) ---------- */
+.nav :focus-visible, .pantry :focus-visible, .feature :focus-visible,
+.home-footer :focus-visible, .btn-timer:focus-visible, .cat-veg:focus-visible, .cat-meat:focus-visible {
+  outline-color: var(--lime);
+}
+.rcard .stretched:focus-visible { outline: none; }
+.rcard .stretched:focus-visible::after { outline: 3px solid var(--navy); outline-offset: 3px; }
+
+/* ---------- הודעה קופצת וחלון אישור: נכנסים כחומר, לא קופצים ---------- */
+.toast { transition: opacity 0.22s ease, transform 0.36s var(--ease-settle); }
+.modal-wrap { animation: scrim-in 0.2s ease both; }
+.modal { animation: modal-in 0.34s var(--ease-settle) both; }
+@keyframes scrim-in { from { background: rgba(16, 38, 77, 0); } }
+@keyframes modal-in { from { opacity: 0; transform: scale(0.94) translateY(8px); } }
+
+/* ---------- סימון אלרגן לרכיב בודד (מתכון ובישול) – טקסט + אייקון + צבע ---------- */
+.ing-flag {
+  display: inline-flex; align-items: center; gap: 3px; margin-inline-start: 6px; vertical-align: 1px;
+  padding: 1px 8px; border-radius: 7px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; border: 1.5px solid;
+}
+.ing-flag-contains { background: var(--card); color: var(--danger); border-color: var(--danger-line); }
+.ing-flag-unclear { background: var(--card); color: var(--warn); border-color: var(--warn-line); }
+.check-list li { border-radius: 12px; padding-inline: 8px; margin-inline: -8px; }
+.check-list li.ing-contains { background: var(--danger-bg); }
+.check-list li.ing-unclear { background: var(--warn-bg); }
+.check-list label > span { flex: 1; }
+.ing-chip.ing-contains { background: var(--danger-bg); border-color: var(--danger-line); }
+.ing-chip.ing-unclear { background: var(--warn-bg); border-color: var(--warn-line); }
+
+/* ---------- תנועה מופחתת: משוב עדין במקום כיבוי מוחלט ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-property: opacity, background-color, color, border-color, box-shadow !important;
+    transition-duration: 0.15s !important;
+  }
+  .rate-btn.on, .choice.on, .cat-tile.on { transform: none; }
+}
+
+/* =====================================================================
+   ליטוש נראות (v23): פקדי טופס בשפת המותג, מסכי פתיחה מאוזנים.
+   ===================================================================== */
+
+/* ---------- תיבות סימון: מסגרת כחולה עבה כמו שאר המותג, וי צהוב ---------- */
+input[type="checkbox"] {
+  -webkit-appearance: none; appearance: none; flex-shrink: 0; margin: 0; cursor: pointer;
+  width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--navy); background: var(--card);
+  display: inline-grid; place-items: center;
+  transition: background-color 0.15s, transform 0.28s var(--ease-settle);
+}
+input[type="checkbox"]::after {
+  content: ""; width: 14px; height: 8px; margin-top: -3px;
+  border: solid var(--yellow); border-width: 0 0 3px 3px; transform: rotate(-45deg) scale(0);
+  transition: transform 0.22s var(--ease-settle);
+}
+input[type="checkbox"]:checked { background: var(--navy); }
+input[type="checkbox"]:checked::after { transform: rotate(-45deg) scale(1); }
+input[type="checkbox"]:active:not(:disabled) { transform: scale(0.9); transition-duration: 0.05s; }
+input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
+input[type="checkbox"]:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+.pill-check input[type="checkbox"], .switch input[type="checkbox"] { width: 24px; height: 24px; }
+.pill-check:has(input:checked) { background: var(--yellow-soft); box-shadow: inset 0 0 0 2px var(--navy); }
+.switch { padding: 6px 4px; }
+.check-list li:has(input:checked) { opacity: 0.55; }
+.check-list li:has(input:checked) label > span { text-decoration: line-through; text-decoration-thickness: 2px; }
+
+/* ---------- שדות ותפריטי בחירה: מסגרת שנראית, חץ של המותג ---------- */
+select, .input { border-color: #D9C6A5; }
+select:hover, .input:hover { border-color: var(--navy-soft); }
+select {
+  -webkit-appearance: none; appearance: none; cursor: pointer; font-weight: 600;
+  padding-inline-end: 16px; padding-inline-start: 44px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2310264D' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-size: 20px; background-position: left 16px center;
+}
+.fchip-sort .sort { background-image: none; padding: 0 4px; }
+
+/* ---------- מסך פתיחה: מאוזן לגובה המסך, מרווח בין הלוגו לטקסט ---------- */
+.login-welcome {
+  margin-top: 0; min-height: calc(100vh - 60px - env(safe-area-inset-top));
+  min-height: calc(100dvh - 60px - env(safe-area-inset-top));
+  display: flex; flex-direction: column; justify-content: center;
+}
+.login-welcome .logo-family { width: min(92%, 380px); }
+.login-welcome .sub { margin: 14px auto 22px; max-width: 30ch; text-wrap: balance; }
+
+/* ---------- "מי את/ה?": בטלפון שתי עמודות, והאריח האחרון לבד – לרוחב מלא ---------- */
+@media (max-width: 480px) {
+  .who-grid { grid-template-columns: 1fr 1fr; }
+  .who-grid .who:last-child:nth-child(odd) {
+    grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 16px; min-height: 0; padding: 14px;
+  }
+}
+
+/* =====================================================================
+   אנימציות (v24): כניסת מסך, כרטיסים בגל, מעבר בין שלבי בישול לפי כיוון,
+   לב שקופץ, לשונית ניווט פעילה. הכל פעם אחת – בלי לולאות.
+   מופעלות מ-animateIn() ב-app.js. בתנועה מופחתת: הופעה רכה בלבד.
+   ===================================================================== */
+:root { --ease-pop: cubic-bezier(0.3, 1.5, 0.5, 1); } /* קצת קפיצה – רק לרגעי "שמחה" */
+
+/* כניסת מסך: הילדים עולים קלות ומופיעים (לא #app עצמו, כדי לא לשבור את סרגל הבישול הקבוע) */
+.screen-enter > :not(.cook-nav) { animation: rise-in 0.42s var(--ease-settle) both; }
+.screen-enter > :nth-child(2) { animation-delay: 0.04s; }
+.screen-enter > :nth-child(3) { animation-delay: 0.08s; }
+.screen-enter > :nth-child(n+4) { animation-delay: 0.12s; }
+@keyframes rise-in { from { opacity: 0; transform: translateY(14px); } }
+
+/* עמוד הבית: הכותרת נכנסת, מדבקת "יאמי!" נדבקת בסיבוב, החיפוש עולה */
+.screen-enter .hero-header h1 { animation: rise-in 0.5s var(--ease-settle) 0.05s both; }
+.screen-enter .hh-text .stk { animation: sticker-in 0.45s var(--ease-pop) 0.18s both; }
+.screen-enter .hh-burst .stk-burst { animation: burst-in 0.6s var(--ease-pop) 0.3s both; }
+.screen-enter .hh-search { animation: search-in 0.5s var(--ease-settle) 0.12s both; }
+@keyframes sticker-in { from { opacity: 0; transform: scale(0.6); } }
+@keyframes burst-in { from { opacity: 0; transform: scale(0.3) rotate(-60deg); } }
+@keyframes search-in { from { opacity: 0; transform: translateY(calc(50% + 12px)); } to { opacity: 1; transform: translateY(50%); } }
+
+/* כרטיסי מתכון בגל – בכניסה לעמוד ובשינוי סינון/קטגוריה */
+.screen-enter .grid > *, .list-enter .grid > * { animation: card-in 0.46s var(--ease-settle) both; }
+.screen-enter .grid > :nth-child(1), .list-enter .grid > :nth-child(1) { animation-delay: 0.02s; }
+.screen-enter .grid > :nth-child(2), .list-enter .grid > :nth-child(2) { animation-delay: 0.06s; }
+.screen-enter .grid > :nth-child(3), .list-enter .grid > :nth-child(3) { animation-delay: 0.10s; }
+.screen-enter .grid > :nth-child(4), .list-enter .grid > :nth-child(4) { animation-delay: 0.14s; }
+.screen-enter .grid > :nth-child(5), .list-enter .grid > :nth-child(5) { animation-delay: 0.18s; }
+.screen-enter .grid > :nth-child(n+6), .list-enter .grid > :nth-child(n+6) { animation-delay: 0.22s; }
+@keyframes card-in { from { opacity: 0; transform: translateY(18px) scale(0.98); } }
+
+/* מסך מתכון: התמונה מתקרבת לאט למקום */
+.screen-enter .recipe-hero .rimg { animation: settle-zoom 0.7s var(--ease-settle) both; }
+@keyframes settle-zoom { from { transform: scale(1.06); opacity: 0.6; } }
+
+/* מסכי דירוג וסיום: אריחי הדירוג נכנסים אחד אחרי השני */
+.screen-enter .rate-btns > *, .screen-enter .yesno > * { animation: sticker-in 0.42s var(--ease-pop) both; }
+.screen-enter .rate-btns > :nth-child(2), .screen-enter .yesno > :nth-child(2) { animation-delay: 0.06s; }
+.screen-enter .rate-btns > :nth-child(3) { animation-delay: 0.12s; }
+.screen-enter .who-grid > * { animation: card-in 0.45s var(--ease-settle) both; }
+.screen-enter .who-grid > :nth-child(2) { animation-delay: 0.05s; }
+.screen-enter .who-grid > :nth-child(3) { animation-delay: 0.10s; }
+.screen-enter .who-grid > :nth-child(4) { animation-delay: 0.15s; }
+.screen-enter .who-grid > :nth-child(5) { animation-delay: 0.20s; }
+
+/* בישול: השלב הבא נכנס מהכיוון שאליו מתקדמים (בעברית קדימה = שמאלה), הקודם – מימין */
+.step-fwd { animation: step-from-left 0.38s var(--ease-settle) both; }
+.step-back { animation: step-from-right 0.38s var(--ease-settle) both; }
+@keyframes step-from-left { from { opacity: 0; transform: translateX(-36px); } }
+@keyframes step-from-right { from { opacity: 0; transform: translateX(36px); } }
+
+/* לב: קפיצה קטנה כשמסמנים מועדף */
+.fav-pop { animation: fav-pop 0.45s var(--ease-pop); }
+@keyframes fav-pop { 0% { transform: scale(0.7); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+
+/* ניווט: הלשונית הפעילה "נוחתת" כשעוברים מסך */
+.nav-enter a.on { animation: tab-in 0.4s var(--ease-settle) both; }
+.nav-enter a.on .nav-icon { animation: icon-hop 0.5s var(--ease-pop) 0.05s both; }
+@keyframes tab-in { from { background-color: rgba(255, 213, 42, 0); } }
+@keyframes icon-hop { 0% { transform: translateY(0); } 40% { transform: translateY(-5px); } 100% { transform: translateY(0); } }
+
+/* מונה דירוגים: נכנס בקפיצה */
+.nav-enter .badge { animation: sticker-in 0.4s var(--ease-pop) 0.25s both; }
+
+/* תנועה מופחתת: בלי תזוזה, רק הופעה רכה של המסך והשלב */
+@media (prefers-reduced-motion: reduce) {
+  .screen-enter > :not(.cook-nav), .step-fwd, .step-back, .list-enter .grid > * {
+    animation: fade-only 0.2s ease both !important; animation-delay: 0s !important;
+  }
+  @keyframes fade-only { from { opacity: 0; } }
+}
+
+/* =====================================================================
+   Hero "מה מבשלים היום?" (v25): מדבקת "יאמי!" יושבת בתוך הכותרת,
+   ברווח הריק שמשמאל ל"היום?". הגודל והמיקום ביחידות em של הכותרת,
+   כך שהיא נשארת באותו מקום יחסי בכל רוחב מסך ולא מכסה טקסט.
+   ===================================================================== */
+.hh-text { width: fit-content; max-width: 100%; }
+.hero-header h1 { position: relative; }
+.hero-header .hh-burst {
+  position: absolute; top: auto; bottom: -0.14em; inset-inline-end: -1.12em;
+  transform: rotate(-8deg); line-height: 1;
+}
+/* הטקסט במדבקה = 0.3 מגודל הכותרת; המדבקה עצמה = 4.4em של הטקסט ≈ 1.32em של הכותרת */
+.hero-header .hh-burst .stk-burst { font-size: 0.3em; width: 4.4em; height: 4.4em; padding: 0.6em; }
+@media (min-width: 700px) {
+  .hero-header .hh-burst { inset-inline-end: -1.2em; }
+}
+
+/* מנה מומלצת (v26): בטלפון מדבקת "המנה של המשפחה" עוברת לצד השמאלי של התמונה,
+   כדי שלא תעלה על הכיתוב "מומלץ השבוע" שמיושר לימין. במסך רחב היא נשארת למעלה. */
+@media (max-width: 699px) {
+  .feature-burst { inset-inline-start: auto; inset-inline-end: 16px; bottom: -26px; }
+  .feature-body { padding-top: 16px; }
+}
+
+/* v27: לוגו ב-Hero בלי המלבן המעוגל – ישירות על הצהוב */
+.hh-logo { background: none; border: 0; box-shadow: none; padding: 0; border-radius: 0; }
+.hh-logo .logo-mark { width: 74px; }
+@media (min-width: 700px) { .hh-logo .logo-mark { width: 88px; } }
+
+/* v27: קטגוריה נבחרת – אותה מסגרת כמו כל האריחים (בלי קו כפול),
+   מסומנת בהרמה קלה ובצל ה"מודפס" של המותג */
+.cat-tile.on { outline: none; transform: translateY(-3px); box-shadow: var(--pop-lg); }
+.cat-tile.on:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+
+/* v28: קטגוריה נבחרת – בדיוק אותה מסגרת כמו כל האריחים, בלי הרמה ובלי צל.
+   הסימון היחיד: נקודה כחולה קטנה מתחת לשם (לא מסגרת). */
+.cat-tile.on { outline: none; transform: none; box-shadow: none; }
+.cat-tile { position: relative; }
+.cat-tile.on::after {
+  content: ""; position: absolute; bottom: -10px; left: 50%; width: 8px; height: 8px; margin-left: -4px;
+  border-radius: 50%; background: var(--navy);
+}
+.cat-row { padding-bottom: 18px; }
+
+/* v28: הלוגו ב-Hero גדול יותר, ותמונת המשתמש עוברת לימין */
+.hh-top { flex-direction: row-reverse; align-items: center; }
+.hh-logo .logo-mark { width: 104px; }
+@media (min-width: 700px) { .hh-logo .logo-mark { width: 124px; } }
+
+/* v29: שבירת שורות מאוזנת – בלי מילה בודדת בשורה האחרונה של כותרת */
+h1, h2, h3, .notice b, .list-card b, .pantry-row b, .mini b, .rcard h3, .feature h2,
+.cook-text, .celebrate h1, .rate-dish h2, .slot-label, .tip p, .cheer-bubble { text-wrap: balance; }
+p, .muted, .hint, .notice span, .list-card span { text-wrap: pretty; }
+
+/* v30: קטגוריה נבחרת – בלי נקודה; אותה מסגרת, רק עבה יותר (2px + 1.5px פנימי = 3.5px, בלי קפיצת גודל) */
+.cat-tile.on::after { content: none; }
+.cat-row { padding-bottom: 14px; }
+.cat-tile.on { box-shadow: inset 0 0 0 1.5px var(--navy); }
+
+/* v31: קטגוריה נבחרת – מסגרת דקה רגילה + הצל התחתון ה"מודפס" כמו בשאר הפאצ'ים */
+.cat-tile.on { box-shadow: var(--pop); }
+
+/* =====================================================================
+   v32: תוויות אלרגנים בשפת האפליקציה – גלולה עם מסגרת עבה וצל תחתון "מודפס"
+   כמו שאר הפאצ'ים, אבל בצבעים הסמנטיים בלבד (אדום/כתום/ירוק) ולא בצבעי המותג.
+   תמיד אייקון + טקסט מפורש.
+   ===================================================================== */
+.tag {
+  gap: 6px; padding: 3px 12px 3px 4px; padding-inline: 4px 12px;
+  border-radius: 999px; border-width: 2px; border-style: solid;
+  font-family: var(--f-fun); font-weight: 700; font-size: 0.84rem; line-height: 1.25;
+  box-shadow: 0 2px 0 currentColor;
+}
+.tag-contains { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+.tag-unclear  { background: var(--warn-bg);   color: var(--warn);   border-color: var(--warn); }
+.tag-none     { background: var(--safe-bg);   color: var(--safe);   border-color: var(--safe); }
+.tags { gap: 8px; }
+.tags-mini .tag { font-size: 0.76rem; padding-inline: 3px 9px; gap: 4px; }
+.tags-big .tag { font-size: 1rem; padding: 6px 14px 6px 6px; padding-inline: 6px 14px; }
+
+/* האייקון: עיגול מלא בצבע הסמנטי, סימן לבן */
+.al-ic {
+  display: inline-grid; place-items: center; flex-shrink: 0;
+  width: 1.35em; height: 1.35em; border-radius: 50%; background: currentColor;
+}
+.al-ic .ic { width: 0.95em; height: 0.95em; color: #fff; stroke-width: 3.4; vertical-align: 0; }
+.al-ic-contains { color: var(--danger); }
+.al-ic-unclear  { color: var(--warn); }
+.al-ic-none     { color: var(--safe); }
+
+/* סימון לרכיב בודד – אותה שפה, קטן יותר */
+.ing-flag {
+  gap: 4px; padding: 1px 9px 1px 2px; padding-inline: 2px 9px; border-width: 2px;
+  font-family: var(--f-fun); font-size: 0.78rem; box-shadow: 0 2px 0 currentColor;
+}
+.ing-flag-contains { background: var(--card); color: var(--danger); border-color: var(--danger); }
+.ing-flag-unclear  { background: var(--card); color: var(--warn);   border-color: var(--warn); }
+
+/* "למה" בתיבת האלרגנים */
+.why-hit { display: inline-flex; align-items: center; gap: 4px; }
+.why-hit .al-ic { font-size: 0.85rem; }
+
+/* =====================================================================
+   v33: סרגל הניווט התחתון – בהיר במקום כחול כהה (לירז: "כבד מדי").
+   עדיין קבוע ולא צף. חומר קרם שקוף-למחצה עם טשטוש, קו עליון עדין,
+   הלשונית הפעילה נשארת צהובה.
+   ===================================================================== */
+.nav {
+  background: rgba(255, 246, 233, 0.9);
+  -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
+  border-top: 1px solid rgba(16, 38, 77, 0.12);
+  box-shadow: 0 -6px 20px rgba(16, 38, 77, 0.06);
+}
+.nav a { color: var(--navy-soft); font-weight: 600; }
+.nav a .ic { stroke-width: 2; }
+.nav a.on { background: var(--yellow); color: var(--navy); font-weight: 700; }
+.nav :focus-visible { outline-color: var(--navy); }
+@media (prefers-reduced-transparency: reduce) {
+  .nav { background: var(--cream); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+/* מלא ולא שקוף – מעל סיום עמוד הבית הכחול השקיפות נראתה אפורה */
+.nav { background: var(--cream); -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* v34: רקע לבן – נבדל מרקע הקרם של האפליקציה */
+.nav { background: #fff; border-top-color: rgba(16, 38, 77, 0.14); box-shadow: 0 -4px 16px rgba(16, 38, 77, 0.08); }
+
+/* =====================================================================
+   v35: סדרת אייקוני הקטגוריות החדשה – אייקון גדול יותר באריח, בלי צל,
+   ואריחי בשר וירק בצבעי פסטל (במקום בורדו וירוק כהה – "כהים מדי").
+   ===================================================================== */
+.cat-tile { min-width: 100px; min-height: 104px; padding: 6px 12px 8px; }
+.cat-icon { width: 66px; height: 66px; margin-top: -2px; filter: none; }
+.cat-meat { background: #F9D3C8; color: var(--navy); }
+.cat-veg { background: #D6ECC4; color: var(--navy); }
+.cat-meat:focus-visible, .cat-veg:focus-visible { outline-color: var(--navy); }
+
+/* v36: תוויות אלרגנים – פונט פחות שמן ופחות צפוף (משקל 600 + ריווח קל בין האותיות) */
+.tag, .ing-flag { font-weight: 600; letter-spacing: 0.025em; }
+.tags-big .tag { letter-spacing: 0.02em; }
+
+/* אייקון הקטגוריה ממורכז באריח */
+.cat-icon { margin-inline: auto; }
+
+/* v37: מדבקות שם הקטגוריה על תמונות המתכונים – בדיוק בצבעי אריחי הקטגוריות,
+   ובאותו משקל פונט כמו תוויות האלרגנים (600 + ריווח קל) */
+.stk-cat-main { background: var(--yellow); }
+.stk-cat-side { background: var(--pink); }
+.stk-cat-fish { background: var(--green-soft); }
+.stk-cat-meat { background: #F9D3C8; }
+.stk-cat-veg { background: #D6ECC4; }
+.stk-cat-salad { background: var(--yellow-tint); }
+.stk-cat-dessert { background: var(--pink-soft); }
+.stk[class*="stk-cat-"] { color: var(--navy); font-weight: 600; letter-spacing: 0.025em; }
+
+/* v38: שם הקטגוריה באריח – מעט גדול יותר, דק יותר, ומורם (פחות "נופל" לתחתית) */
+.cat-tile {
+  justify-content: center; gap: 4px; padding: 4px 12px 14px;
+  font-size: 1rem; font-weight: 600; letter-spacing: 0.02em; line-height: 1.1;
+}
+.cat-icon { margin-top: 0; }
+
+/* v38: תוויות אלרגנים – יותר אוויר סביב האייקון */
+.tag { padding: 4px 12px 4px 6px; padding-inline: 6px 12px; gap: 7px; }
+.tags-mini .tag { padding-inline: 5px 10px; gap: 5px; }
+.tags-big .tag { padding: 7px 15px 7px 8px; padding-inline: 8px 15px; gap: 8px; }
+.al-ic { width: 1.2em; height: 1.2em; }
+.al-ic .ic { width: 0.85em; height: 0.85em; }
+.ing-flag { padding: 2px 10px 2px 4px; padding-inline: 4px 10px; gap: 5px; }
+
+/* =====================================================================
+   v39: לוק "אינסטגרמי" בהשראת סרטון התדמית
+   - כותרות: Rubik 900, צפופות (ריווח שלילי, שורות צמודות)
+   - פונט תצוגה Karantina ל"יאמי" – חלק מהשורות בקונטור בלבד
+   - מדבקות ותוויות אלרגנים: גלולות שטוחות בצבע מלא, בלי מסגרת ובלי צל
+   הכפתורים, האריחים והכרטיסים נשארים עם המסגרת כמו שהוחלט.
+   ===================================================================== */
+:root {
+  --f-display: "Rubik", "Arial Hebrew", sans-serif;
+  --f-yum: "Karantina", "Rubik", sans-serif;
+}
+
+/* כותרות כבדות וצפופות */
+h1, h2, h3, .page-title, .section-title { font-weight: 900; letter-spacing: -0.035em; }
+h1, .page-title { line-height: 0.95; }
+.sec-head h2 { font-size: 2rem; letter-spacing: -0.04em; }
+.notice b, .mini b, .pantry-row b, .fb b, .list-card b, .member-head b, .btn-timer b, .slot-label, .who {
+  font-weight: 800; letter-spacing: -0.02em;
+}
+.stat-val, .mini-rank, .temp { font-weight: 900; letter-spacing: -0.03em; }
+
+/* Hero: ענק וצפוף, "היום?" בקונטור בלבד */
+.hero-header h1 { font-size: clamp(3.3rem, 16.5vw, 5.4rem); line-height: 0.88; letter-spacing: -0.05em; }
+.hh-out { color: transparent; -webkit-text-stroke: 0.045em var(--navy); paint-order: stroke fill; }
+
+/* מדבקת "יאמי!" – בפונט התצוגה */
+.hero-header .hh-burst .stk-burst { font-family: var(--f-yum); font-weight: 700; font-size: 0.4em; letter-spacing: 0; }
+
+/* מדבקות: גלולה שטוחה בצבע מלא, בלי מסגרת ובלי צל */
+.stk { border: 0; box-shadow: none; border-radius: 999px; padding: 5px 13px; font-family: var(--f-body); font-weight: 600; letter-spacing: 0.01em; }
+.stk-burst { border-radius: 0; padding: 12px; }
+
+/* תוויות אלרגנים: אותה שפה שטוחה – צבע סמנטי מלא, אייקון וטקסט, בלי מסגרת וצל */
+.tag, .ing-flag { border: 0; box-shadow: none; }
+.ing-flag-contains { background: var(--danger-bg); }
+.ing-flag-unclear { background: var(--warn-bg); }
+.check-list li.ing-contains .ing-flag, .ing-list li.ing-contains .ing-flag, .ing-chip.ing-contains .ing-flag { background: var(--card); }
+.check-list li.ing-unclear .ing-flag, .ing-list li.ing-unclear .ing-flag, .ing-chip.ing-unclear .ing-flag { background: var(--card); }
+
+/* סיום עמוד הבית: "יאמי יאמי" ענק בפונט התצוגה, שורה כן שורה לא בקונטור */
+.yum-band {
+  font-family: var(--f-yum); font-weight: 700; font-size: clamp(5.5rem, 34vw, 10rem); line-height: 0.78;
+  color: var(--yellow); text-align: center; white-space: nowrap; overflow: hidden; margin: -6px -18px 18px;
+}
+.yum-band span { display: block; }
+.yum-band span:nth-child(even) { color: transparent; -webkit-text-stroke: 3px var(--yellow); }
+@media (min-width: 700px) { .yum-band { margin-inline: 0; } }
+/* ה"יאמי!" לא יוצא מהמסך עם הכותרת הכבדה; ושום דבר לא גורם לגלילה לצדדים */
+.hero-header .hh-burst { inset-inline-end: -0.78em; bottom: -0.1em; }
+html, body { overflow-x: clip; }
+.hero-header .hh-burst { inset-inline-end: 0.35em; bottom: -0.06em; }
+.hero-header .hh-burst .stk-burst { font-size: 0.28em; width: 4.3em; height: 4.3em; padding: 0.5em; }
+.hero-header .hh-burst { bottom: -0.14em; }
+.hero-header .hh-burst .stk-burst { font-size: 0.26em; width: 4.2em; height: 4.2em; }
+
+/* v40: ריווח אותיות לפי גודל (כמו בטיפוגרפיה של אפל) – צפוף רק בטקסט ענק,
+   ובכותרות קטנות כמעט רגיל ובמשקל 800, כדי שיהיה קל לקרוא */
+h1, .page-title { letter-spacing: -0.04em; }
+.hero-header h1 { letter-spacing: -0.05em; }
+h2, .sec-head h2, .feature h2 { letter-spacing: -0.03em; }
+h3 { font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; }
+.rcard h3 { font-weight: 800; letter-spacing: -0.008em; line-height: 1.18; }
+.rcard-wide h3 { letter-spacing: -0.02em; line-height: 1.08; }
+.notice b, .mini b, .pantry-row b, .fb b, .list-card b, .member-head b, .slot-label, .who { letter-spacing: -0.005em; }
+.card h2, .allergy-box h2 { letter-spacing: -0.02em; }
+
+/* v41: כותרת ה-Hero בפונט התצוגה Karantina (כמו "יאמי יאמי" בסרטון) */
+.hero-header h1 {
+  font-family: var(--f-yum); font-weight: 700; letter-spacing: 0;
+  font-size: clamp(5rem, 27vw, 8.6rem); line-height: 0.8;
+}
+.hh-out { -webkit-text-stroke: 0.035em var(--navy); }
+.hero-header .hh-burst .stk-burst { font-size: 0.17em; }
+.hero-header h1 { font-size: clamp(4.6rem, 25vw, 8rem); }
+.hero-header { padding-bottom: 84px; }
+.hero-header .hh-burst { bottom: 0.02em; }
+@media (min-width: 700px) { .hero-header { padding-bottom: 88px; } }
+
+/* v42: אייקוני הקטגוריות החדשים גם במקום תמונה חסרה, במשבצות "הבישול שלי" ובעריכה.
+   הרקע בצבע אריח הקטגוריה, כדי שהכל ייראה כמו אותה מערכת */
+.ph .cat-img { width: 64%; height: 64%; object-fit: contain; display: block; }
+.rimg.thumb .cat-img, .slot-img .cat-img { width: 76%; height: 76%; }
+.ph-main { background: var(--yellow); }
+.ph-side { background: var(--pink); }
+.ph-fish { background: var(--green-soft); }
+.ph-meat { background: #F9D3C8; }
+.ph-veg { background: #D6ECC4; }
+.ph-salad { background: var(--yellow-tint); }
+.ph-dessert { background: var(--pink-soft); }
+.ph-all { background: var(--cream-deep); }
+.cat-img-sm { width: 26px; height: 26px; object-fit: contain; vertical-align: middle; }
+
+/* v44: מדבקת "יאמי!" גדולה יותר (מותר לה לעלות מעט על הטקסט) ובוורוד – הליים לא נראה על הצהוב */
+.hero-header .hh-burst { inset-inline-end: 0.12em; bottom: -0.12em; z-index: 3; }
+.hero-header .hh-burst .stk-burst { font-size: 0.26em; width: 4.3em; height: 4.3em; padding: 0.55em; background: var(--pink); color: var(--navy); }
+@media (min-width: 700px) { .hero-header .hh-burst { inset-inline-end: 0.2em; } }
+.hero-header .hh-burst .stk-burst { font-size: 0.34em; width: 3.3em; height: 3.3em; padding: 0.4em; }
+
+/* v45: חיפוש – בזמן חיפוש התוצאות מופיעות מיד מתחת לשורת החיפוש:
+   מסתירים גם את ההודעות, את כותרת "כל המתכונים" ואת שורת הקטגוריות */
+.lib-searching .notices, .lib-searching .sec-all, .lib-searching .cat-row { display: none; }
+.search-res { margin: 4px 2px 14px; font-weight: 600; color: var(--navy-soft); }
+.search-res b { color: var(--navy); font-weight: 800; }
+
+/* =====================================================================
+   v46: Hero למסכים "הבישול שלי", "הדירוגים" ו"המשפחה" – אותה טיפוגרפיה כמו
+   "מה מבשלים היום?" (Karantina, שורה שנייה בקונטור), צבע מוביל לכל מסך.
+   חצי מגובה ה-Hero של הבית, בלי חיפוש ובלי "יאמי!" – התוכן חשוב יותר.
+   ===================================================================== */
+.page-hero {
+  --tone-ink: var(--navy);
+  position: relative; overflow: hidden; border-radius: 32px;
+  padding: 22px 22px 22px; margin: 6px 0 22px; color: var(--tone-ink);
+}
+.ph-tone-green { background: var(--green); --tone-ink: var(--yellow); }
+.ph-tone-pink { background: var(--pink); --tone-ink: var(--navy); }
+.ph-tone-mint { background: var(--green-soft); --tone-ink: var(--navy); }
+.pg-title {
+  font-family: var(--f-yum); font-weight: 700; letter-spacing: 0; line-height: 0.8;
+  font-size: clamp(4rem, 21vw, 6.6rem); margin: 0; color: var(--tone-ink);
+}
+.pg-title span { display: block; }
+.pg-title .hh-out { color: transparent; -webkit-text-stroke: 0.035em var(--tone-ink); }
+.pg-sticker { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+.pg-sticker .stk { font-size: 0.95rem; padding: 6px 15px; }
+/* איור המשפחה יושב בתחתית ה-Hero, צמוד לקצה */
+.ph-art { margin: 10px -22px -22px; line-height: 0; }
+.ph-art .mascot { width: 100%; max-width: 520px; margin: 0 auto; }
+.page-hero + h2 { margin-top: 6px; }
+@media (min-width: 700px) {
+  .page-hero { padding: 28px 34px 30px; }
+  .ph-art { margin: 10px -34px -30px; }
+}
+
+/* =====================================================================
+   v47: Hero של "הבישול שלי", "הדירוגים" ו"המשפחה" – בדיוק במבנה של Hero הבית:
+   מקצה לקצה, פינות מעוגלות למטה, לוגו ותמונת פרופיל בתוכו, כותרת ענקית ב-Karantina.
+   בלי שורת חיפוש, אז פחות ריווח בתחתית.
+   ===================================================================== */
+.page-meal .app, .page-ratings .app, .page-family .app { padding-top: 0; }
+.hero-header.hh-page { padding-bottom: 40px; margin-bottom: 26px; }
+@media (min-width: 700px) { .hero-header.hh-page { padding-bottom: 44px; margin-bottom: 30px; } }
+.hh-page.ph-tone-green { background: var(--green); }
+.hh-page.ph-tone-pink { background: var(--pink); }
+.hh-page.ph-tone-mint { background: var(--green-soft); }
+.hh-page.ph-tone-green h1 { color: var(--yellow); }
+.hh-page.ph-tone-green .hh-out { -webkit-text-stroke-color: var(--yellow); }
+/* על הירוק הכהה – הלוגו בגרסת נגטיב (בהיר), כמו הלוגו בסיום עמוד הבית */
+.hh-page.ph-tone-green .hh-logo img { filter: brightness(0) invert(96%) sepia(8%) saturate(400%); }
+
+/* מדבקות "צורה" בנוסף לפיצוץ: כפתור מסולסל, בועת דיבור ולב */
+.stk-scallop, .stk-bubble, .stk-heart { border: 0; box-shadow: none; white-space: normal; text-align: center; line-height: 1; }
+.stk-scallop { clip-path: polygon(100.0% 50.0%, 97.82% 54.18%, 93.33% 57.64%, 90.57% 60.87%, 91.35% 65.05%, 93.5% 70.29%, 93.3% 75.0%, 89.32% 77.53%, 83.71% 78.28%, 79.7% 79.7%, 78.28% 83.71%, 77.53% 89.32%, 75.0% 93.3%, 70.29% 93.5%, 65.05% 91.35%, 60.87% 90.57%, 57.64% 93.33%, 54.18% 97.82%, 50.0% 100.0%, 45.82% 97.82%, 42.36% 93.33%, 39.13% 90.57%, 34.95% 91.35%, 29.71% 93.5%, 25.0% 93.3%, 22.47% 89.32%, 21.72% 83.71%, 20.3% 79.7%, 16.29% 78.28%, 10.68% 77.53%, 6.7% 75.0%, 6.5% 70.29%, 8.65% 65.05%, 9.43% 60.87%, 6.67% 57.64%, 2.18% 54.18%, 0.0% 50.0%, 2.18% 45.82%, 6.67% 42.36%, 9.43% 39.13%, 8.65% 34.95%, 6.5% 29.71%, 6.7% 25.0%, 10.68% 22.47%, 16.29% 21.72%, 20.3% 20.3%, 21.72% 16.29%, 22.47% 10.68%, 25.0% 6.7%, 29.71% 6.5%, 34.95% 8.65%, 39.13% 9.43%, 42.36% 6.67%, 45.82% 2.18%, 50.0% 0.0%, 54.18% 2.18%, 57.64% 6.67%, 60.87% 9.43%, 65.05% 8.65%, 70.29% 6.5%, 75.0% 6.7%, 77.53% 10.68%, 78.28% 16.29%, 79.7% 20.3%, 83.71% 21.72%, 89.32% 22.47%, 93.3% 25.0%, 93.5% 29.71%, 91.35% 34.95%, 90.57% 39.13%, 93.33% 42.36%, 97.82% 45.82%); border-radius: 0; }
+.stk-bubble { border-radius: 50% 50% 50% 10%; }
+.stk-heart { clip-path: polygon(50.0% 31.0%, 50.03% 30.54%, 50.25% 29.18%, 50.83% 27.06%, 51.92% 24.36%, 53.62% 21.33%, 56.0% 18.23%, 59.06% 15.33%, 62.75% 12.91%, 66.97% 11.18%, 71.58% 10.31%, 76.38% 10.41%, 81.18% 11.5%, 85.73% 13.56%, 89.83% 16.5%, 93.26% 20.17%, 95.85% 24.43%, 97.45% 29.09%, 98.0% 34.0%, 97.45% 39.0%, 95.85% 43.98%, 93.26% 48.85%, 89.83% 53.57%, 85.73% 58.11%, 81.18% 62.5%, 76.38% 66.74%, 71.58% 70.84%, 66.97% 74.82%, 62.75% 78.66%, 59.06% 82.33%, 56.0% 85.77%, 53.62% 88.91%, 51.92% 91.66%, 50.83% 93.92%, 50.25% 95.6%, 50.03% 96.65%, 50.0% 97.0%, 49.97% 96.65%, 49.75% 95.6%, 49.17% 93.92%, 48.08% 91.66%, 46.38% 88.91%, 44.0% 85.77%, 40.94% 82.33%, 37.25% 78.66%, 33.03% 74.82%, 28.42% 70.84%, 23.62% 66.74%, 18.82% 62.5%, 14.27% 58.11%, 10.17% 53.57%, 6.74% 48.85%, 4.15% 43.98%, 2.55% 39.0%, 2.0% 34.0%, 2.55% 29.09%, 4.15% 24.43%, 6.74% 20.17%, 10.17% 16.5%, 14.27% 13.56%, 18.82% 11.5%, 23.62% 10.41%, 28.42% 10.31%, 33.03% 11.18%, 37.25% 12.91%, 40.94% 15.33%, 44.0% 18.23%, 46.38% 21.33%, 48.08% 24.36%, 49.17% 27.06%, 49.75% 29.18%, 49.97% 30.54%); border-radius: 0; }
+.hero-header .hh-burst .stk-scallop, .hero-header .hh-burst .stk-bubble, .hero-header .hh-burst .stk-heart {
+  font-family: var(--f-yum); font-weight: 700; letter-spacing: 0;
+  font-size: 0.24em; width: 4.6em; height: 4.6em; padding: 0.6em; display: inline-flex;
+}
+.hero-header .hh-burst .stk-bubble { width: 5.2em; height: 4.2em; }
+.hero-header .hh-burst .stk-heart { width: 5em; height: 4.8em; padding: 0.3em 0.7em 1.1em; }
+
+/* המשפחה: האיור מתחת ל-Hero, וכפתור החלפת המשתמש מתחתיו */
+.family-strip { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: -6px 0 18px; }
+.family-strip .mascot { width: min(100%, 460px); }
+/* בכותרות הקצרות המדבקה יושבת ברווח הריק משמאל לכותרת, לא על הטקסט */
+.hh-page .hh-burst { inset-inline-end: -1.05em; bottom: 0.08em; }
+
+/* =====================================================================
+   v48: מדבקות ה-Hero בהשראת הרפרנסים – צורות שונות לכל מסך, קצה "חיתוך" לבן
+   כמו מדבקה אמיתית (לא קו כחול ולא צל), הטיה קלה וכוכב נוצץ קטן לידן.
+   בית – פרח ורוד "יאמי!"; הבישול שלי – כרטיס עם חריצים; הדירוגים – אליפסה עם טבעת פנימית;
+   המשפחה – לב.
+   ===================================================================== */
+.hero-header .hh-burst { filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff); }
+.hero-header .hh-burst .stk { font-family: var(--f-yum); font-weight: 700; letter-spacing: 0; line-height: 0.95; white-space: normal; text-align: center; border: 0; box-shadow: none; display: inline-flex; align-items: center; justify-content: center; }
+
+/* פרח (בית) */
+.stk-flower { clip-path: polygon(100.0% 50.0%, 98.69% 53.19%, 95.11% 55.94%, 90.21% 58.0%, 85.26% 59.45%, 81.44% 60.67%, 79.56% 62.25%, 79.78% 64.69%, 81.61% 68.25%, 84.09% 72.78%, 86.1% 77.7%, 86.69% 82.17%, 85.36% 85.36%, 82.17% 86.69%, 77.7% 86.1%, 72.78% 84.09%, 68.25% 81.61%, 64.69% 79.78%, 62.25% 79.56%, 60.67% 81.44%, 59.45% 85.26%, 58.0% 90.21%, 55.94% 95.11%, 53.19% 98.69%, 50.0% 100.0%, 46.81% 98.69%, 44.06% 95.11%, 42.0% 90.21%, 40.55% 85.26%, 39.33% 81.44%, 37.75% 79.56%, 35.31% 79.78%, 31.75% 81.61%, 27.22% 84.09%, 22.3% 86.1%, 17.83% 86.69%, 14.64% 85.36%, 13.31% 82.17%, 13.9% 77.7%, 15.91% 72.78%, 18.39% 68.25%, 20.22% 64.69%, 20.44% 62.25%, 18.56% 60.67%, 14.74% 59.45%, 9.79% 58.0%, 4.89% 55.94%, 1.31% 53.19%, 0.0% 50.0%, 1.31% 46.81%, 4.89% 44.06%, 9.79% 42.0%, 14.74% 40.55%, 18.56% 39.33%, 20.44% 37.75%, 20.22% 35.31%, 18.39% 31.75%, 15.91% 27.22%, 13.9% 22.3%, 13.31% 17.83%, 14.64% 14.64%, 17.83% 13.31%, 22.3% 13.9%, 27.22% 15.91%, 31.75% 18.39%, 35.31% 20.22%, 37.75% 20.44%, 39.33% 18.56%, 40.55% 14.74%, 42.0% 9.79%, 44.06% 4.89%, 46.81% 1.31%, 50.0% 0.0%, 53.19% 1.31%, 55.94% 4.89%, 58.0% 9.79%, 59.45% 14.74%, 60.67% 18.56%, 62.25% 20.44%, 64.69% 20.22%, 68.25% 18.39%, 72.78% 15.91%, 77.7% 13.9%, 82.17% 13.31%, 85.36% 14.64%, 86.69% 17.83%, 86.1% 22.3%, 84.09% 27.22%, 81.61% 31.75%, 79.78% 35.31%, 79.56% 37.75%, 81.44% 39.33%, 85.26% 40.55%, 90.21% 42.0%, 95.11% 44.06%, 98.69% 46.81%); border-radius: 0; }
+.hero-header .hh-burst .stk-flower { font-size: 0.3em; width: 3.9em; height: 3.9em; padding: 0.5em; transform: rotate(-8deg); }
+
+/* כרטיס עם חריצים בצדדים (הבישול שלי) */
+.stk-ticket {
+  border-radius: 10px;
+  -webkit-mask: radial-gradient(circle at 0 50%, transparent 0.42em, #000 0.45em) left / 51% 100% no-repeat,
+                radial-gradient(circle at 100% 50%, transparent 0.42em, #000 0.45em) right / 51% 100% no-repeat;
+          mask: radial-gradient(circle at 0 50%, transparent 0.42em, #000 0.45em) left / 51% 100% no-repeat,
+                radial-gradient(circle at 100% 50%, transparent 0.42em, #000 0.45em) right / 51% 100% no-repeat;
+}
+.hero-header .hh-burst .stk-ticket { font-size: 0.29em; width: 4.9em; height: 2.4em; padding: 0.3em 0.9em; transform: rotate(-7deg); }
+
+/* אליפסה עם טבעת פנימית (הדירוגים) */
+.stk-oval { border-radius: 50%; }
+.hero-header .hh-burst .stk-oval { font-size: 0.27em; width: 5.2em; height: 3.1em; padding: 0.4em 0.8em; transform: rotate(6deg); box-shadow: inset 0 0 0 0.28em var(--yellow), inset 0 0 0 0.38em #fff; }
+
+/* לב (המשפחה) – אותה צורה, עכשיו עם קצה חיתוך ונצנוץ */
+.hero-header .hh-burst .stk-heart { transform: rotate(-6deg); }
+
+/* כוכב נוצץ קטן ליד המדבקה */
+.hh-burst .spk {
+  position: absolute; top: -0.06em; inset-inline-start: -0.08em; width: 0.32em; height: 0.32em;
+  background: #fff; clip-path: polygon(100.0% 50.0%, 98.73% 50.11%, 95.06% 50.87%, 89.43% 52.8%, 82.48% 56.25%, 74.97% 61.28%, 67.68% 67.68%, 61.28% 74.97%, 56.25% 82.48%, 52.8% 89.43%, 50.87% 95.06%, 50.11% 98.73%, 50.0% 100.0%, 49.89% 98.73%, 49.13% 95.06%, 47.2% 89.43%, 43.75% 82.48%, 38.72% 74.97%, 32.32% 67.68%, 25.03% 61.28%, 17.52% 56.25%, 10.57% 52.8%, 4.94% 50.87%, 1.27% 50.11%, 0.0% 50.0%, 1.27% 49.89%, 4.94% 49.13%, 10.57% 47.2%, 17.52% 43.75%, 25.03% 38.72%, 32.32% 32.32%, 38.72% 25.03%, 43.75% 17.52%, 47.2% 10.57%, 49.13% 4.94%, 49.89% 1.27%, 50.0% 0.0%, 50.11% 1.27%, 50.87% 4.94%, 52.8% 10.57%, 56.25% 17.52%, 61.28% 25.03%, 67.68% 32.32%, 74.97% 38.72%, 82.48% 43.75%, 89.43% 47.2%, 95.06% 49.13%, 98.73% 49.89%);
+}
+.ph-tone-green .hh-burst .spk { background: var(--lime); }
+/* הנצנוץ בצד החיצוני של המדבקה – לא על אותיות הכותרת */
+.hh-burst .spk { inset-inline-start: auto; inset-inline-end: -0.1em; top: -0.12em; width: 0.28em; height: 0.28em; }
+.page-home .hh-burst .spk { top: auto; bottom: -0.04em; }
+
+/* v49: בלי קווי קונטור בסטיקרים – בלי קצה החיתוך הלבן ובלי הטבעת הפנימית באליפסה.
+   נשארות הצורות, ההטיה והנצנוץ. */
+.hero-header .hh-burst { filter: none; }
+.hero-header .hh-burst .stk-oval { box-shadow: none; }
+/* v50: הלב – גדול יותר והטקסט במרכז הרחב שלו, כדי שלא ייחתך בשוליים */
+.hero-header .hh-burst .stk-heart { font-size: 0.22em; width: 6.2em; height: 5.8em; padding: 0 1.3em 1.5em; line-height: 0.95; }
+.hero-header .hh-burst .stk-heart { font-size: 0.24em; width: 4.9em; height: 4.6em; padding: 0 0.9em 1.15em; }
+.page-family .hh-burst { inset-inline-end: -1.12em; }
+/* הטקסט בלב יורד מתחת לשקע העליון, לחלק הרחב */
+.hero-header .hh-burst .stk-heart { padding: 1.35em 0.8em 0.75em; font-size: 0.23em; width: 5.1em; height: 4.8em; }
+/* הטקסט בדיוק ברצועה הרחבה של הלב – מתחת לשקע העליון ומעל ההיצרות */
+.hero-header .hh-burst .stk-heart { font-size: 0.21em; width: 5.6em; height: 5.2em; padding: 1.25em 0.9em 2.05em; line-height: 0.95; }
+
+/* v52: "יאמי!" חוזר לכוכב הפיצוץ הוורוד; כרטיס "הסיר מחכה!" בוורוד (לא צהוב על כותרת צהובה);
+   "כל ביס נחשב!" בעיגול במקום אליפסה */
+.hero-header .hh-burst .stk-burst { font-size: 0.34em; width: 3.3em; height: 3.3em; padding: 0.4em; transform: rotate(-6deg); }
+.stk-circle { border-radius: 50%; }
+.hero-header .hh-burst .stk-circle { font-size: 0.27em; width: 3.9em; height: 3.9em; padding: 0.5em; transform: rotate(8deg); }
+
+/* v53: בלי "קונפטי" של קווים בחגיגות (לא תואם לסגנון); אייקון "הכל" מעט גדול יותר כדי שיתאים לשאר;
+   "כל ביס נחשב!" עם טקסט גדול יותר; "הסיר מחכה!" בשורה אחת */
+.spark, .burst i { display: none; }
+.cat-all .cat-icon { transform: scale(1.14); }
+.hero-header .hh-burst .stk-circle { font-size: 0.34em; width: 3.1em; height: 3.1em; padding: 0.35em; line-height: 0.9; }
+.hero-header .hh-burst .stk-ticket { white-space: nowrap; font-size: 0.31em; width: auto; height: 2em; padding: 0.25em 0.95em; }
+
+/* v54: איור שירה בחגיגה רחב יותר עכשיו (שתי הידיים בתוכו) – מגדילים כדי שהדמות תישאר באותו גודל */
+.celebrate-mascot .mascot-stage { width: 240px; }
+.celebrate-mascot .mascot-lg { width: 230px; }
+@media (max-width: 480px) { .celebrate-mascot .mascot-stage { width: 220px; } .celebrate-mascot .mascot-lg { width: 200px; } }
+
+/* v56: כפתור הטיימר בבישול – הטקסט הראשי ("10 דקות") היה כחול על כחול ולא נראה */
+.btn-timer { color: var(--cream); }
+.btn-timer b { color: var(--yellow); }
+
+/* v58: מדבקות "להיט בבית!" ו"אין שאריות!" בפונט של "יאמי!" (Karantina) */
+.rcard-burst .stk-burst, .feature-burst .stk-burst, .recipe-stickers .stk-pink.stk-pill {
+  font-family: var(--f-yum); font-weight: 700; letter-spacing: 0; line-height: 0.9;
+}
+.rcard-burst .stk-burst { font-size: 1.15rem; padding: 10px; }
+.feature-burst .stk-burst { font-size: 1.45rem; padding: 12px; }
+.recipe-stickers .stk-pink.stk-pill { font-size: 1.15rem; padding: 4px 14px 3px; }
+.rcard-burst .stk-burst { width: 82px; height: 82px; font-size: 1.1rem; }
+
+/* =====================================================================
+   v61: סינון ומיון בעמוד הבית
+   - סינון פעיל (מתאים לכולן / מומלץ / צמחוני) מעלה את התוצאות מתחת לשבבים,
+     כמו בחיפוש – אחרת הרשימה מתעדכנת הרחק למטה ונראה שלא קרה כלום.
+   - המיון בשורה משלו, ממש מעל רשימת המתכונים (לא חבוי בסוף שורת השבבים).
+   ===================================================================== */
+.lib-filtering .home-extras, .lib-filtering .notices, .lib-filtering .sec-all { display: none; }
+.search-res .link { margin-inline-start: 6px; font-weight: 700; }
+.list-tools { display: flex; justify-content: flex-start; margin: 2px 0 12px; }
+.sort-ctl { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px 0 14px;
+  background: #fff; border: 1.5px solid var(--navy); border-radius: 999px; font-weight: 600; color: var(--navy); cursor: pointer; }
+.sort-ctl .ic { width: 18px; height: 18px; }
+.sort-ctl .sort { border: 0; background-color: transparent; font: inherit; font-weight: 700; color: var(--navy);
+  min-height: 42px; padding-block: 0; padding-inline: 4px 26px; width: auto; cursor: pointer; box-shadow: none; }
+.sort-ctl .sort { background-position: left 2px center; background-size: 16px; padding-inline: 4px 22px; }
+.sort-ctl .sort { width: auto; max-width: 60vw; flex: 0 0 auto; }
+
+/* v61: בורר מנות חזותי ב"הבישול שלי" – כרטיס קטן לכל מנה במקום תפריט בחירה */
+.slots { grid-template-columns: 1fr !important; gap: 14px; }
+.slot { display: block; padding: 14px 0 14px; border-radius: 24px; }
+.slot-head { display: flex; align-items: center; gap: 10px; padding: 0 14px 10px; flex-wrap: wrap; }
+.slot-ic { width: 40px; height: 40px; display: grid; place-items: center; flex-shrink: 0; }
+.slot-ic .cat-img { width: 40px; height: 40px; }
+.slot-label { margin: 0; font-family: var(--f-display); font-weight: 800; font-size: 1.2rem; letter-spacing: -0.01em; }
+.slot-picked { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 5px; font-weight: 700; font-size: .9rem;
+  background: var(--navy); color: #fff; border-radius: 999px; padding: 4px 12px 4px 10px; max-width: 100%; }
+.slot-picked .ic { width: 15px; height: 15px; stroke: var(--yellow); }
+.pick-row { display: flex; gap: 10px; overflow-x: auto; padding: 2px 14px 6px; scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain; }
+.pick-row::-webkit-scrollbar { display: none; }
+.pick { flex: 0 0 148px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 6px; text-align: start;
+  background: #fff; border: 1.5px solid var(--line); border-radius: 18px; padding: 6px 6px 8px; font: inherit; color: var(--navy); cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: transform .12s ease-out, border-color .15s; }
+.pick:active { transform: scale(.97); }
+.pick.on { border: 2px solid var(--navy); background: var(--yellow-tint); box-shadow: var(--pop); }
+.pick-img { position: relative; display: block; }
+.pick-img .rimg { width: 100%; aspect-ratio: 4/3; border-radius: 13px; object-fit: cover; display: grid; place-items: center; }
+.pick-img .rimg .cat-img { width: 60%; height: auto; }
+.pick-check { position: absolute; top: 6px; inset-inline-end: 6px; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--yellow); border: 2px solid var(--navy); display: grid; place-items: center; }
+.pick-check .ic { width: 16px; height: 16px; stroke-width: 3; }
+.pick-name { font-weight: 800; font-size: .95rem; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; padding: 0 2px; }
+.pick .tags { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.slot-empty { padding: 0 14px; margin: 0; }
+@media (min-width: 700px) { .pick { flex-basis: 170px; } }
+
+/* v61: תוויות האלרגנים בכרטיסים – פונט מעט גדול יותר */
+.tags-mini .tag { font-size: 0.84rem; }
+.pick { flex-basis: 168px; }
+.pick .tag { white-space: nowrap; }
+
+/* v62: סיום עמוד הבית קצר יותר – שתי שורות "יאמי יאמי", לוגו קטן יותר, פחות ריווח */
+.home-footer { margin-top: 32px; padding-top: 22px; padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+.home-footer .yum-band { font-size: clamp(4.4rem, 27vw, 8rem); margin-bottom: 10px; }
+.home-footer .logo-family-negative { width: min(62%, 260px); }
+
+/* v62: הצלחה נמוכה בכרטיס – בלי וי מטעה, בצבע מושתק */
+.meta-low { color: var(--navy-soft); }
+/* v62: "הכל מדורג!" – שורה קומפקטית במקום מצב ריק גדול */
+.all-rated { display: flex; align-items: center; gap: 14px; background: var(--card); border: 1.5px solid var(--line);
+  border-radius: 22px; padding: 10px 16px 10px 10px; margin-bottom: 8px; }
+.all-rated .mascot { width: 64px; height: auto; flex-shrink: 0; }
+.all-rated b { display: block; font-family: var(--f-display); font-weight: 800; font-size: 1.1rem; }
+.all-rated span { color: var(--navy-soft); font-size: .95rem; }
+.chip .ic, .note .ic, .missing .ic, .ok .ic { width: 1.05em; height: 1.05em; vertical-align: -0.15em; }
